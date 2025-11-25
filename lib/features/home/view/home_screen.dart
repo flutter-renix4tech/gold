@@ -78,6 +78,18 @@ class _HomeScreenState extends State<HomeScreen> {
   double dollarSaga = 47.38;
   double ouncePrice = 4113.7;
 
+  // Gold coins data for Gold Coins tab - similar structure to gold bars
+  final List<Map<String, dynamic>> goldCoins = [
+    {"weight": "1g", "goldEra": 6297, "sam": 6257, "btc": 6372},
+    {"weight": "2.5g", "goldEra": 15708, "sam": 15635, "btc": 15743},
+    {"weight": "5g", "goldEra": 31266, "sam": 31236, "btc": 31361},
+    {"weight": "10g", "goldEra": 62522, "sam": 62472, "btc": 62692},
+    {"weight": "20g", "goldEra": 125023, "sam": 124863, "btc": 125323},
+    {"weight": "31.1g", "goldEra": 194380, "sam": 194162, "btc": 194878},
+    {"weight": "50g", "goldEra": 312408, "sam": 312158, "btc": 313208},
+    {"weight": "100g", "goldEra": 624716, "sam": 624216, "btc": 626216},
+  ];
+
   // Quantities for gold bars (1g, 2.5g, 5g, 10g)
   final Map<String, int> barQuantities = {
     "1g": 0,
@@ -484,7 +496,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 children: [
                   if (selectedTab == 0 ||
-                      selectedTab == 1) // Gold tab (0) or Gold Bars tab (1)
+                      selectedTab == 1 ||
+                      selectedTab ==
+                          2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
                     ..._buildGoldBarsContent(),
                   // Add other tabs content here if needed
                 ],
@@ -807,6 +821,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // Gold bars price table
       if (selectedTab == 0) // Gold tab
         _buildGoldTable()
+      else if (selectedTab == 1) // Gold Coins tab
+        _buildGoldCoinsTable()
       else // Gold Bars tab
         _buildGoldBarsTable(),
 
@@ -1303,6 +1319,240 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoldBarsTable() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: AppColors.goldYellow,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        padding: EdgeInsets.all(0.5.w), // Border width
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(24.r),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                children: [
+                  // Vertical gradient lines (continuous) - 3 lines dividing 4 columns
+                  Positioned(
+                    left: constraints.maxWidth / 4,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 1.w,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFE4B75E),
+                            const Color(0xFF998151),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: constraints.maxWidth / 2,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 1.w,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFE4B75E),
+                            const Color(0xFF998151),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 3 * constraints.maxWidth / 4,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 1.w,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFE4B75E),
+                            const Color(0xFF998151),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Table content
+                  Column(
+                    children: [
+                      // Table header
+                      IntrinsicHeight(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              vertical: 9.4.h, horizontal: 8.w),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: AppColors.goldYellow,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // الوزن (Weight) - First column from right
+                              Expanded(
+                                child: Text(
+                                  "الوزن",
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              // BTC - Second column
+                              Expanded(
+                                child: Text(
+                                  "BTC",
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              // SAM - Third column
+                              Expanded(
+                                child: Text(
+                                  "SAM",
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              // Gold Era - Fourth column (leftmost)
+                              Expanded(
+                                child: Text(
+                                  "Gold Era",
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Table rows
+                      ...goldBars.map((bar) {
+                        final isLast =
+                            goldBars.indexOf(bar) == goldBars.length - 1;
+                        return IntrinsicHeight(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 8.h, horizontal: 8.w),
+                            decoration: BoxDecoration(
+                              border: isLast
+                                  ? null
+                                  : Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.goldYellow,
+                                        width: 1,
+                                      ),
+                                    ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                // الوزن (Weight) - First column from right
+                                Expanded(
+                                  child: Text(
+                                    bar["weight"],
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.dynamiccairoGoogleFont(
+                                      fontSize: 8.sp,
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                // BTC - Second column
+                                Expanded(
+                                  child: Text(
+                                    _formatNumber(bar["btc"]),
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.dynamiccairoGoogleFont(
+                                      fontSize: 8.sp,
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                // SAM - Third column
+                                Expanded(
+                                  child: Text(
+                                    _formatNumber(bar["sam"]),
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.dynamiccairoGoogleFont(
+                                      fontSize: 8.sp,
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                // Gold Era - Fourth column (leftmost)
+                                Expanded(
+                                  child: Text(
+                                    _formatNumber(bar["goldEra"]),
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.dynamiccairoGoogleFont(
+                                      fontSize: 8.sp,
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoldCoinsTable() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Container(
