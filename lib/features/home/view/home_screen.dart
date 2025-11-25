@@ -63,6 +63,21 @@ class _HomeScreenState extends State<HomeScreen> {
     {"weight": "100g", "goldEra": 624716, "sam": 624216, "btc": 626216},
   ];
 
+  // Gold karat data for Gold tab - each karat has its own buy/sell prices
+  final Map<String, Map<String, int>> goldKaratsData = {
+    "24": {"buy": 543768, "sell": 543768},
+    "21": {"buy": 543768, "sell": 543768},
+    "18": {"buy": 543768, "sell": 543768},
+    "14": {"buy": 543768, "sell": 543768},
+  };
+
+  // Price gap and update time
+  String priceGap = "2.96";
+  String lastUpdate = "١٢:٢٢:٠٧ م";
+  int goldPoundPrice = 43789;
+  double dollarSaga = 47.38;
+  double ouncePrice = 4113.7;
+
   // Quantities for gold bars (1g, 2.5g, 5g, 10g)
   final Map<String, int> barQuantities = {
     "1g": 0,
@@ -468,7 +483,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  if (selectedTab == 1) // Gold Bars tab
+                  if (selectedTab == 0 ||
+                      selectedTab == 1) // Gold tab (0) or Gold Bars tab (1)
                     ..._buildGoldBarsContent(),
                   // Add other tabs content here if needed
                 ],
@@ -786,11 +802,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   List<Widget> _buildGoldBarsContent() {
     return [
       // Gold bars price table
-      _buildGoldBarsTable(),
+      if (selectedTab == 0) // Gold tab
+        _buildGoldTable()
+      else // Gold Bars tab
+        _buildGoldBarsTable(),
 
       SizedBox(height: 16.h),
 
@@ -814,6 +832,474 @@ class _HomeScreenState extends State<HomeScreen> {
 
       SizedBox(height: 16.h),
     ];
+  }
+
+  Widget _buildGoldTable() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top row: Price gap and Karat 24
+          Row(
+            children: [
+              // Price gap card
+
+              Expanded(
+                flex: 4,
+                child: _buildKarat24Card(),
+              ),
+              SizedBox(width: 12.w),
+
+              Expanded(
+                flex: 3,
+                child: _buildPriceGapCard(),
+              ),
+              // Karat 24 card
+            ],
+          ),
+          SizedBox(height: 12.h),
+          // Middle row: Karats 14, 18, 21
+          Row(
+            children: [
+              Expanded(
+                child: _buildKaratCard("14"),
+              ),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: _buildKaratCard("18"),
+              ),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: _buildKaratCard("21"),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          // Bottom row: Gold pound price and Dollar/Ounce
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: _buildDollarOunceCard(),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                flex: 3,
+                child: _buildGoldPoundCard(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPriceGapCard() {
+    return Container(
+      height: 61.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3F3F46).withOpacity(0.1),
+            Colors.black.withOpacity(0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12.42.r),
+        border: Border.all(
+          color: AppColors.goldYellow,
+          width: 0.828.w,
+        ),
+      ),
+      padding: EdgeInsets.all(10.76.w),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "الفجوه السعريه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 9.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Row(
+                // mainAxisSize: MainAxisSize.,
+                children: [
+                  Icon(
+                    Icons.trending_down,
+                    color: const Color(0xFFF75A65),
+                    size: 12.54.sp,
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    "$priceGap -",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 9.936.sp,
+                      color: const Color(0xFFF75A65),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(width: 9.108.w),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                "اخر تحديث",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 6.624.sp,
+                  color: const Color(0xFF9B9B9C),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(height: 2.h),
+              Text(
+                lastUpdate,
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 8.28.sp,
+                  color: AppColors.goldYellow,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKarat24Card() {
+    return Container(
+      height: 61.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3F3F46).withOpacity(0.1),
+            Colors.black.withOpacity(0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(13.75.r),
+        border: Border.all(
+          color: AppColors.goldYellow,
+          width: 0.917.w,
+        ),
+      ),
+      padding: EdgeInsets.all(12.w),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "عيار 24",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 12.833.sp,
+                  color: AppColors.goldYellow,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 10.083.w),
+              Icon(
+                Icons.refresh,
+                color: AppColors.goldYellow,
+                size: 16.5.sp,
+              ),
+            ],
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                    // decoration: BoxDecoration(
+                    //   color: const Color(0xFF7F8846),
+                    //   borderRadius: BorderRadius.circular(4.r),
+                    // ),
+                    child: Text(
+                      "بيع",
+                      style: AppTextStyles.dynamiccairoGoogleFont(
+                        fontSize: 8.sp,
+                        color: const Color(0xFF7F8846),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    "${_formatNumber(goldKaratsData["24"]!["sell"]!)} جنيه",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 10.sp,
+                      color: AppColors.whiteColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 5.h),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                    // decoration: BoxDecoration(
+                    //   color: const Color(0xFFF75A65),
+                    //   borderRadius: BorderRadius.circular(4.r),
+                    // ),
+                    child: Text(
+                      "شراء",
+                      style: AppTextStyles.dynamiccairoGoogleFont(
+                        fontSize: 8.sp,
+                        color: const Color(0xFFF75A65),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    "${_formatNumber(goldKaratsData["24"]!["buy"]!)} جنيه",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 10.sp,
+                      color: AppColors.whiteColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKaratCard(String karat) {
+    return Container(
+      height: 75.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3F3F46).withOpacity(0.1),
+            Colors.black.withOpacity(0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(15.r),
+        border: Border.all(
+          color: AppColors.goldYellow,
+          width: 1.w,
+        ),
+      ),
+      padding: EdgeInsets.all(10.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            "عيار $karat",
+            style: AppTextStyles.dynamiccairoGoogleFont(
+              fontSize: 12.sp,
+              color: AppColors.goldYellow,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 2.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "بيع",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 7.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                "${_formatNumber(goldKaratsData[karat]!["sell"]!)} جنيه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 5.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "شراء",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 7.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                "${_formatNumber(goldKaratsData[karat]!["buy"]!)} جنيه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGoldPoundCard() {
+    return Container(
+      height: 61.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3F3F46).withOpacity(0.1),
+            Colors.black.withOpacity(0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(15.r),
+        border: Border.all(
+          color: AppColors.goldYellow,
+          width: 1.w,
+        ),
+      ),
+      padding: EdgeInsets.all(10.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            "سعر جنية الذهب",
+            style: AppTextStyles.dynamiccairoGoogleFont(
+              fontSize: 10.sp,
+              color: AppColors.goldYellow,
+              // fontWeight: FontWeight.w400,
+            ),
+          ),
+          Container(
+            height: 1.h,
+            width: double.infinity,
+            margin: EdgeInsets.symmetric(vertical: 8.h),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  const Color(0xFFE4B75E),
+                  const Color(0xFF998151),
+                ],
+              ),
+            ),
+          ),
+          Text(
+            "$goldPoundPrice جنيه",
+            style: AppTextStyles.dynamiccairoGoogleFont(
+              fontSize: 10.sp,
+              color: AppColors.whiteColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDollarOunceCard() {
+    return Container(
+      height: 61.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3F3F46).withOpacity(0.1),
+            Colors.black.withOpacity(0.1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(
+          color: AppColors.goldYellow,
+          width: 0.828.w,
+        ),
+      ),
+      padding: EdgeInsets.all(12.w),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "دولار الصاغة",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.goldYellow,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                "$dollarSaga جنيه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "الاونصه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.goldYellow,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                "$ouncePrice جنيه",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 10.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildGoldBarsTable() {
