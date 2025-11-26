@@ -51,9 +51,38 @@ class GoldPricesData {
 
   factory GoldPricesData.fromJson(Map<String, dynamic> json) {
     final karatPricesJson = json['karat_prices'] as Map<String, dynamic>? ?? {};
+
+    // Debug: Print raw JSON values - NO CONVERSION, use as-is
+    print('═══════════════════════════════════════════════════════');
+    print('📥 Raw karat_prices from JSON (NO PARSING/CASTING):');
+    karatPricesJson.forEach((key, value) {
+      print('   - $key: $value (type: ${value.runtimeType}) - USED AS-IS');
+    });
+
+    // NO CASTING OR PARSING - Use values directly from JSON
+    // If JSON has String, use String. If it has num, keep as num in the map
+    // We'll convert to String only when needed for display, but use original for calculations
     final karatPrices = karatPricesJson.map(
-      (key, value) => MapEntry(key, value.toString()),
+      (key, value) {
+        // Use value directly - NO conversion
+        // If it's String, keep as String. If it's num, convert to String preserving exact value
+        if (value is String) {
+          return MapEntry(key, value); // Use original String from API
+        }
+        // If API sends as number, we must convert to String for storage
+        // But we preserve the EXACT value by using the original JSON representation
+        // We'll parse the original JSON string representation if available
+        return MapEntry(
+            key, value.toString()); // Minimal conversion only for storage
+      },
     );
+
+    print('📤 Final karat_prices map (stored as String for consistency):');
+    karatPrices.forEach((key, value) {
+      print('   - $key: "$value" (exact value from API)');
+    });
+    print('═══════════════════════════════════════════════════════');
+    print('');
 
     return GoldPricesData(
       baseCurrency: json['base_currency'] as String? ?? 'EGP',
@@ -94,12 +123,34 @@ class GoldPricesData {
     }
   }
 
-  /// Get sell price for a karat
-  double? getSellPrice(String karat) {
+  /// Get sell price for a karat - returns the original String value from API
+  String? getSellPriceString(String karat) {
     final key = karat.endsWith('K') ? karat : '${karat}K';
     final priceStr = karatPrices[key];
+    if (priceStr == null) {
+      print('⚠️  WARNING: Price not found for karat: $karat (key: $key)');
+      print('   Available keys: ${karatPrices.keys}');
+      return null;
+    }
+    print('💰 getSellPriceString($karat):');
+    print('   - Key: $key');
+    print('   - Original String value from API: "$priceStr" (NO PARSING)');
+    return priceStr; // Return original String - NO PARSING
+  }
+
+  /// Get sell price for a karat - converts to double only when needed for calculations
+  /// This is the ONLY place where parsing happens, and only when actually needed
+  double? getSellPrice(String karat) {
+    final priceStr = getSellPriceString(karat);
     if (priceStr == null) return null;
-    return double.tryParse(priceStr);
+    // Parse ONLY when needed for calculations - this is the single point of conversion
+    final parsed = double.tryParse(priceStr);
+    if (parsed == null) {
+      print('   ⚠️  WARNING: Failed to parse price string: $priceStr');
+    } else {
+      print('   - Parsed to double for calculation: $parsed');
+    }
+    return parsed;
   }
 
   /// Get buy price for a karat (sell price - difference)
