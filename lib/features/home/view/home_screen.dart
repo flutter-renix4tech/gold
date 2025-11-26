@@ -1,6 +1,7 @@
 import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_controller.dart';
+import 'package:aspire_tech/features/home/model/gold_prices_response.dart';
 import 'package:aspire_tech/features/home/model/home_data.dart';
 import 'package:aspire_tech/features/home/service/scroll_service.dart';
 import 'package:aspire_tech/features/home/utils/home_utils.dart';
@@ -8,8 +9,11 @@ import 'package:aspire_tech/features/home/view/widgets/dropdown_helper.dart';
 import 'package:aspire_tech/features/home/view/widgets/footer_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/header_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/navigation_tabs_widget.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -122,72 +126,75 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.darkBackground,
-      body: Column(
-        children: [
-          // Header Section (contains SafeArea)
-          HeaderWidget(
-            selectedGovernorate: _controller.locationData.governorate,
-            selectedBranch: _controller.locationData.branch,
-            selectedMainBranch: _controller.locationData.mainBranch,
-            isGovernorateDropdownOpen: _controller.isGovernorateDropdownOpen,
-            isBranchDropdownOpen: _controller.isBranchDropdownOpen,
-            isMainBranchDropdownOpen: _controller.isMainBranchDropdownOpen,
-            governorateDropdownKey: _governorateDropdownKey,
-            branchDropdownKey: _branchDropdownKey,
-            mainBranchDropdownKey: _mainBranchDropdownKey,
-            onGovernorateTap: () {
-              if (_controller.isGovernorateDropdownOpen) {
-                Navigator.of(context).pop();
-                _controller.setGovernorateDropdownOpen(false);
-              } else {
-                _showGovernorateDropdown(context);
-              }
-            },
-            onBranchTap: () {
-              if (_controller.isBranchDropdownOpen) {
-                Navigator.of(context).pop();
-                _controller.setBranchDropdownOpen(false);
-              } else {
-                _showBranchDropdown(context);
-              }
-            },
-            onMainBranchTap: () {
-              if (_controller.isMainBranchDropdownOpen) {
-                Navigator.of(context).pop();
-                _controller.setMainBranchDropdownOpen(false);
-              } else {
-                _showMainBranchDropdown(context);
-              }
-            },
-          ),
+    return BlocProvider(
+      create: (context) => GoldPricesCubit()..fetchGoldPrices(),
+      child: Scaffold(
+        backgroundColor: AppColors.darkBackground,
+        body: Column(
+          children: [
+            // Header Section (contains SafeArea)
+            HeaderWidget(
+              selectedGovernorate: _controller.locationData.governorate,
+              selectedBranch: _controller.locationData.branch,
+              selectedMainBranch: _controller.locationData.mainBranch,
+              isGovernorateDropdownOpen: _controller.isGovernorateDropdownOpen,
+              isBranchDropdownOpen: _controller.isBranchDropdownOpen,
+              isMainBranchDropdownOpen: _controller.isMainBranchDropdownOpen,
+              governorateDropdownKey: _governorateDropdownKey,
+              branchDropdownKey: _branchDropdownKey,
+              mainBranchDropdownKey: _mainBranchDropdownKey,
+              onGovernorateTap: () {
+                if (_controller.isGovernorateDropdownOpen) {
+                  Navigator.of(context).pop();
+                  _controller.setGovernorateDropdownOpen(false);
+                } else {
+                  _showGovernorateDropdown(context);
+                }
+              },
+              onBranchTap: () {
+                if (_controller.isBranchDropdownOpen) {
+                  Navigator.of(context).pop();
+                  _controller.setBranchDropdownOpen(false);
+                } else {
+                  _showBranchDropdown(context);
+                }
+              },
+              onMainBranchTap: () {
+                if (_controller.isMainBranchDropdownOpen) {
+                  Navigator.of(context).pop();
+                  _controller.setMainBranchDropdownOpen(false);
+                } else {
+                  _showMainBranchDropdown(context);
+                }
+              },
+            ),
 
-          // Navigation Tabs
-          NavigationTabsWidget(
-            selectedTab: _controller.selectedTab,
-            onTabChanged: (index) => _controller.setSelectedTab(index),
-          ),
+            // Navigation Tabs
+            NavigationTabsWidget(
+              selectedTab: _controller.selectedTab,
+              onTabChanged: (index) => _controller.setSelectedTab(index),
+            ),
 
-          // Content based on selected tab
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  if (_controller.selectedTab == 0 ||
-                      _controller.selectedTab == 1 ||
-                      _controller.selectedTab ==
-                          2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
-                    ..._buildGoldBarsContent(),
-                  // Add other tabs content here if needed
-                ],
+            // Content based on selected tab
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    if (_controller.selectedTab == 0 ||
+                        _controller.selectedTab == 1 ||
+                        _controller.selectedTab ==
+                            2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
+                      ..._buildGoldBarsContent(),
+                    // Add other tabs content here if needed
+                  ],
+                ),
               ),
             ),
-          ),
 
-          // Footer with company logos
-          FooterWidget(scrollController: _scrollService.scrollController),
-        ],
+            // Footer with company logos
+            FooterWidget(scrollController: _scrollService.scrollController),
+          ],
+        ),
       ),
     );
   }
@@ -227,6 +234,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoldTable() {
+    return BlocBuilder<GoldPricesCubit, GoldPricesState>(
+      builder: (context, state) {
+        if (state is GoldPricesLoading) {
+          return _buildGoldTableShimmer();
+        } else if (state is GoldPricesError) {
+          return _buildGoldTableError(state.message);
+        } else if (state is GoldPricesSuccess) {
+          return _buildGoldTableContent(state.data);
+        }
+        return _buildGoldTableShimmer();
+      },
+    );
+  }
+
+  Widget _buildGoldTableContent(GoldPricesData data) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
@@ -235,19 +257,15 @@ class _HomeScreenState extends State<HomeScreen> {
           // Top row: Price gap and Karat 24
           Row(
             children: [
-              // Price gap card
-
               Expanded(
                 flex: 4,
-                child: _buildKarat24Card(),
+                child: _buildKarat24Card(data: data),
               ),
               SizedBox(width: 12.w),
-
               Expanded(
                 flex: 3,
-                child: _buildPriceGapCard(),
+                child: _buildPriceGapCard(data: data),
               ),
-              // Karat 24 card
             ],
           ),
           SizedBox(height: 12.h),
@@ -255,15 +273,15 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: _buildKaratCard("14"),
+                child: _buildKaratCard("14", data: data),
               ),
               SizedBox(width: 6.w),
               Expanded(
-                child: _buildKaratCard("18"),
+                child: _buildKaratCard("18", data: data),
               ),
               SizedBox(width: 6.w),
               Expanded(
-                child: _buildKaratCard("21"),
+                child: _buildKaratCard("21", data: data),
               ),
             ],
           ),
@@ -273,12 +291,12 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Expanded(
                 flex: 4,
-                child: _buildDollarOunceCard(),
+                child: _buildDollarOunceCard(data: data),
               ),
               SizedBox(width: 8.w),
               Expanded(
                 flex: 3,
-                child: _buildGoldPoundCard(),
+                child: _buildGoldPoundCard(data: data),
               ),
             ],
           ),
@@ -287,7 +305,134 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildPriceGapCard() {
+  Widget _buildGoldTableShimmer() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top row: Price gap and Karat 24
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: _buildShimmerCard(height: 61.h),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                flex: 3,
+                child: _buildShimmerCard(height: 61.h),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          // Middle row: Karats 14, 18, 21
+          Row(
+            children: [
+              Expanded(
+                child: _buildShimmerCard(height: 75.h),
+              ),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: _buildShimmerCard(height: 75.h),
+              ),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: _buildShimmerCard(height: 75.h),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          // Bottom row: Gold pound price and Dollar/Ounce
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: _buildShimmerCard(height: 61.h),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                flex: 3,
+                child: _buildShimmerCard(height: 61.h),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerCard({required double height}) {
+    return Shimmer(
+      duration: const Duration(seconds: 2),
+      color: AppColors.goldYellow.withOpacity(0.3),
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF3F3F46).withOpacity(0.1),
+              Colors.black.withOpacity(0.1),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(15.r),
+          border: Border.all(
+            color: AppColors.goldYellow.withOpacity(0.3),
+            width: 1.w,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoldTableError(String message) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: Colors.red.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.red, width: 1),
+        ),
+        child: Column(
+          children: [
+            Icon(Icons.error_outline, color: Colors.red, size: 32.sp),
+            SizedBox(height: 8.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.dynamiccairoGoogleFont(
+                fontSize: 12.sp,
+                color: Colors.red,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            ElevatedButton(
+              onPressed: () {
+                context.read<GoldPricesCubit>().fetchGoldPrices();
+              },
+              child: Text('إعادة المحاولة'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPriceGapCard({GoldPricesData? data}) {
+    // Calculate price gap from 24K buy and sell prices
+    final priceGap = data != null
+        ? (data.getSellPrice('24') ?? 0) - (data.getBuyPrice('24') ?? 0)
+        : double.tryParse(_controller.priceGap) ?? 0.0;
+
+    // Get current time for last update
+    final now = DateTime.now();
+    final lastUpdate =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+
     return Container(
       height: 61.h,
       decoration: BoxDecoration(
@@ -323,7 +468,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 2.h),
               Row(
-                // mainAxisSize: MainAxisSize.,
                 children: [
                   Icon(
                     Icons.trending_down,
@@ -332,7 +476,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    "${_controller.priceGap} -",
+                    "${priceGap.toStringAsFixed(2)} -",
                     style: AppTextStyles.dynamiccairoGoogleFont(
                       fontSize: 9.936.sp,
                       color: const Color(0xFFF75A65),
@@ -358,7 +502,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                _controller.lastUpdate,
+                lastUpdate,
                 style: AppTextStyles.dynamiccairoGoogleFont(
                   fontSize: 8.28.sp,
                   color: AppColors.goldYellow,
@@ -371,7 +515,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildKarat24Card() {
+  Widget _buildKarat24Card({GoldPricesData? data}) {
+    final sellPrice = data?.getSellPrice('24') ?? 0.0;
+    final buyPrice = data?.getBuyPrice('24') ?? 0.0;
+
     return Container(
       height: 61.h,
       decoration: BoxDecoration(
@@ -405,12 +552,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               SizedBox(width: 10.083.w),
-              // Image.asset("assets/images/icons/refresh.png",
-              //     width: 16.5.sp, height: 16.5.sp),
-              Icon(
-                Icons.refresh,
-                color: AppColors.goldYellow,
-                size: 16.5.sp,
+              InkWell(
+                onTap: () {
+                  context.read<GoldPricesCubit>().refreshGoldPrices();
+                },
+                child: Icon(
+                  Icons.refresh,
+                  color: AppColors.goldYellow,
+                  size: 16.5.sp,
+                ),
               ),
             ],
           ),
@@ -424,10 +574,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     padding:
                         EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                    // decoration: BoxDecoration(
-                    //   color: const Color(0xFF7F8846),
-                    //   borderRadius: BorderRadius.circular(4.r),
-                    // ),
                     child: Text(
                       "بيع",
                       style: AppTextStyles.dynamiccairoGoogleFont(
@@ -439,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    "${_formatNumber(_controller.goldKaratsData["24"]!.sellPrice)} جنيه",
+                    "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
                     style: AppTextStyles.dynamiccairoGoogleFont(
                       fontSize: 10.sp,
                       color: AppColors.whiteColor,
@@ -455,10 +601,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     padding:
                         EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                    // decoration: BoxDecoration(
-                    //   color: const Color(0xFFF75A65),
-                    //   borderRadius: BorderRadius.circular(4.r),
-                    // ),
                     child: Text(
                       "شراء",
                       style: AppTextStyles.dynamiccairoGoogleFont(
@@ -470,7 +612,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    "${_formatNumber(_controller.goldKaratsData["24"]!.buyPrice)} جنيه",
+                    "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
                     style: AppTextStyles.dynamiccairoGoogleFont(
                       fontSize: 10.sp,
                       color: AppColors.whiteColor,
@@ -486,7 +628,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildKaratCard(String karat) {
+  Widget _buildKaratCard(String karat, {GoldPricesData? data}) {
+    final sellPrice = data?.getSellPrice(karat) ?? 0.0;
+    final buyPrice = data?.getBuyPrice(karat) ?? 0.0;
+
     return Container(
       height: 75.h,
       decoration: BoxDecoration(
@@ -530,7 +675,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(width: 4.w),
               Text(
-                "${_formatNumber(_controller.goldKaratsData[karat]!.sellPrice)} جنيه",
+                "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
                   fontSize: 10.sp,
                   color: AppColors.whiteColor,
@@ -553,7 +698,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(width: 4.w),
               Text(
-                "${_formatNumber(_controller.goldKaratsData[karat]!.buyPrice)} جنيه",
+                "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
                   fontSize: 10.sp,
                   color: AppColors.whiteColor,
@@ -567,7 +712,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildGoldPoundCard() {
+  Widget _buildGoldPoundCard({GoldPricesData? data}) {
+    // Gold pound price can be calculated from per gram price * 8 (standard gold pound weight)
+    final goldPoundPrice = data != null
+        ? (double.tryParse(data.perGram) ?? 0.0) * 8
+        : _controller.goldPoundPrice.toDouble();
+
     return Container(
       height: 61.h,
       decoration: BoxDecoration(
@@ -594,7 +744,6 @@ class _HomeScreenState extends State<HomeScreen> {
             style: AppTextStyles.dynamiccairoGoogleFont(
               fontSize: 10.sp,
               color: AppColors.goldYellow,
-              // fontWeight: FontWeight.w400,
             ),
           ),
           Container(
@@ -613,7 +762,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Text(
-            "${_controller.goldPoundPrice} جنيه",
+            "${HomeUtils.formatNumber(goldPoundPrice.toInt())} جنيه",
             style: AppTextStyles.dynamiccairoGoogleFont(
               fontSize: 10.sp,
               color: AppColors.whiteColor,
@@ -625,7 +774,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDollarOunceCard() {
+  Widget _buildDollarOunceCard({GoldPricesData? data}) {
+    // Calculate ounce price from per gram price * 31.1 (standard ounce weight in grams)
+    final ouncePrice = data != null
+        ? (double.tryParse(data.perGram) ?? 0.0) * 31.1
+        : _controller.ouncePrice;
+
+    // Dollar saga can be calculated or use default
+    final dollarSaga = data != null
+        ? (double.tryParse(data.perGram) ?? 0.0) / 100 // Approximate conversion
+        : _controller.dollarSaga;
+
     return Container(
       height: 61.h,
       decoration: BoxDecoration(
@@ -660,7 +819,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Text(
-                "${_controller.dollarSaga} جنيه",
+                "${dollarSaga.toStringAsFixed(2)} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
                   fontSize: 10.sp,
                   color: AppColors.whiteColor,
@@ -682,7 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Text(
-                "${_controller.ouncePrice} جنيه",
+                "${HomeUtils.formatNumber(ouncePrice.toInt())} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
                   fontSize: 10.sp,
                   color: AppColors.whiteColor,
@@ -895,7 +1054,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // BTC - Second column
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(bar.btc),
+                                        HomeUtils.formatNumber(bar.btc),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -908,7 +1067,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // SAM - Third column
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(bar.sam),
+                                        HomeUtils.formatNumber(bar.sam),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -921,7 +1080,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // Gold Era - Fourth column (leftmost)
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(bar.goldEra),
+                                        HomeUtils.formatNumber(bar.goldEra),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -1148,7 +1307,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // BTC - Second column
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(coin.btc),
+                                        HomeUtils.formatNumber(coin.btc),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -1161,7 +1320,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // SAM - Third column
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(coin.sam),
+                                        HomeUtils.formatNumber(coin.sam),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -1174,7 +1333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     // Gold Era - Fourth column (leftmost)
                                     Expanded(
                                       child: Text(
-                                        _formatNumber(coin.goldEra),
+                                        HomeUtils.formatNumber(coin.goldEra),
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
@@ -1558,7 +1717,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       Text(
-                        "${_formatNumber(_controller.finalValue)} ر.س",
+                        "${HomeUtils.formatNumber(_controller.finalValue)} ر.س",
                         style: AppTextStyles.dynamiccairoGoogleFont(
                           fontSize: 10.sp,
                           color: AppColors.whiteColor,
@@ -1600,7 +1759,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Text(
-            "${_formatNumber(value)} ر.س",
+            "${HomeUtils.formatNumber(value)} ر.س",
             style: AppTextStyles.dynamiccairoGoogleFont(
               fontSize: 10.sp,
               color: AppColors.whiteColor,
@@ -1610,9 +1769,5 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
-  }
-
-  String _formatNumber(int number) {
-    return HomeUtils.formatNumber(number);
   }
 }

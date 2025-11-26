@@ -13,7 +13,7 @@ class DioHelper {
   static Future init() async {
     dio = Dio(
       BaseOptions(
-        baseUrl: EndPoints.baseUrl,
+        baseUrl: EndPoints.goldKaratPricesUrl,
         receiveDataWhenStatusError: true,
         validateStatus: (status) => status! < 500,
         // followRedirects: false,
