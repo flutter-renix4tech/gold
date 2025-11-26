@@ -33,6 +33,7 @@ class GoldPricesResponse {
 class GoldPricesData {
   final String baseCurrency;
   final String perGram;
+  final int buySellDifference14;
   final int buySellDifference18;
   final int buySellDifference21;
   final int buySellDifference24;
@@ -41,6 +42,7 @@ class GoldPricesData {
   const GoldPricesData({
     required this.baseCurrency,
     required this.perGram,
+    required this.buySellDifference14,
     required this.buySellDifference18,
     required this.buySellDifference21,
     required this.buySellDifference24,
@@ -53,14 +55,10 @@ class GoldPricesData {
       (key, value) => MapEntry(key, value.toString()),
     );
 
-    // Debug: Print karat prices to verify they are being parsed correctly
-    print('Parsed karat prices: $karatPrices');
-    print('18K price: ${karatPrices['18K']}');
-    print('21K price: ${karatPrices['21K']}');
-
     return GoldPricesData(
       baseCurrency: json['base_currency'] as String? ?? 'EGP',
       perGram: json['per_gram'] as String? ?? '0',
+      buySellDifference14: _parseInt(json['buy_sell_difference_14']),
       buySellDifference18: _parseInt(json['buy_sell_difference_18']),
       buySellDifference21: _parseInt(json['buy_sell_difference_21']),
       buySellDifference24: _parseInt(json['buy_sell_difference_24']),
@@ -79,8 +77,8 @@ class GoldPricesData {
     switch (karat) {
       case '14':
       case '14K':
-        // Use 18K difference as default for 14K if not available
-        return buySellDifference18;
+        // Use buy_sell_difference_14, if not available (0) use 0
+        return buySellDifference14;
       case '18':
       case '18K':
         return buySellDifference18;
@@ -91,8 +89,8 @@ class GoldPricesData {
       case '24K':
         return buySellDifference24;
       default:
-        // Default to 18K difference for unknown karats
-        return buySellDifference18;
+        // Default to 0 for unknown karats
+        return 0;
     }
   }
 
@@ -116,6 +114,7 @@ class GoldPricesData {
     return {
       'base_currency': baseCurrency,
       'per_gram': perGram,
+      'buy_sell_difference_14': buySellDifference14,
       'buy_sell_difference_18': buySellDifference18,
       'buy_sell_difference_21': buySellDifference21,
       'buy_sell_difference_24': buySellDifference24,

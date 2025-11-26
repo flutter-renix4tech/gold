@@ -15,6 +15,7 @@ class HeaderWidget extends StatelessWidget {
   final GlobalKey governorateDropdownKey;
   final GlobalKey branchDropdownKey;
   final GlobalKey mainBranchDropdownKey;
+  final DateTime? lastUpdateTime;
   final VoidCallback onGovernorateTap;
   final VoidCallback onBranchTap;
   final VoidCallback onMainBranchTap;
@@ -30,10 +31,24 @@ class HeaderWidget extends StatelessWidget {
     required this.governorateDropdownKey,
     required this.branchDropdownKey,
     required this.mainBranchDropdownKey,
+    this.lastUpdateTime,
     required this.onGovernorateTap,
     required this.onBranchTap,
     required this.onMainBranchTap,
   });
+  
+  /// Format date and time in Arabic format
+  String _formatDateTime(DateTime dateTime) {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final year = dateTime.year;
+    final hour = dateTime.hour;
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final period = hour >= 12 ? 'م' : 'ص';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    
+    return '$day/$month/$year $displayHour:$minute $period';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,9 +99,11 @@ class HeaderWidget extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 4.h),
-                        // Date and time
+                        // Date and time - show last update time
                         Text(
-                          "20/06/2017 2:15 PM",
+                          lastUpdateTime != null
+                              ? _formatDateTime(lastUpdateTime!)
+                              : _formatDateTime(DateTime.now()),
                           style: AppTextStyles.dynamiccairoGoogleFont(
                             fontSize: 7.sp,
                             color: Colors.grey[300],

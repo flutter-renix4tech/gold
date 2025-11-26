@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_controller.dart';
@@ -26,6 +28,9 @@ class _HomeScreenState extends State<HomeScreen> {
   late final HomeController _controller;
   late final ScrollService _scrollService;
   late final TextEditingController _commissionController;
+  late final GoldPricesCubit _goldPricesCubit;
+  Timer? _autoRefreshTimer;
+  DateTime? _lastUpdateTime;
 
   final GlobalKey _governorateDropdownKey = GlobalKey();
   final GlobalKey _branchDropdownKey = GlobalKey();
@@ -42,15 +47,58 @@ class _HomeScreenState extends State<HomeScreen> {
     _commissionController.addListener(_onCommissionChanged);
     _scrollService.startContinuousScroll();
     _controller.addListener(_onControllerChanged);
+    _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
+
+    // Listen to cubit state changes to update lastUpdateTime
+    _goldPricesCubit.stream.listen((state) {
+      if (state is GoldPricesSuccess) {
+        setState(() {
+          _lastUpdateTime = state.lastUpdateTime;
+        });
+      }
+    });
+
+    // Start auto-refresh timer (check every minute)
+    _startAutoRefreshTimer();
+  }
+
+  void _startAutoRefreshTimer() {
+    _autoRefreshTimer?.cancel();
+    _autoRefreshTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
+      if (_lastUpdateTime != null) {
+        final now = DateTime.now();
+        final difference = now.difference(_lastUpdateTime!);
+
+        // If 10 minutes have passed without update, refresh automatically
+        if (difference.inMinutes >= 10) {
+          _goldPricesCubit.fetchGoldPrices();
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _scrollService.dispose();
     _commissionController.dispose();
+    _goldPricesCubit.close();
     super.dispose();
+  }
+
+  /// Format date and time in Arabic format
+  String _formatDateTime(DateTime dateTime) {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final year = dateTime.year;
+    final hour = dateTime.hour;
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final period = hour >= 12 ? 'م' : 'ص';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+
+    return '$day/$month/$year $displayHour:$minute $period';
   }
 
   void _onControllerChanged() {
@@ -126,46 +174,61 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => GoldPricesCubit()..fetchGoldPrices(),
+    return BlocProvider.value(
+      value: _goldPricesCubit,
       child: Scaffold(
         backgroundColor: AppColors.darkBackground,
         body: Column(
           children: [
             // Header Section (contains SafeArea)
-            HeaderWidget(
-              selectedGovernorate: _controller.locationData.governorate,
-              selectedBranch: _controller.locationData.branch,
-              selectedMainBranch: _controller.locationData.mainBranch,
-              isGovernorateDropdownOpen: _controller.isGovernorateDropdownOpen,
-              isBranchDropdownOpen: _controller.isBranchDropdownOpen,
-              isMainBranchDropdownOpen: _controller.isMainBranchDropdownOpen,
-              governorateDropdownKey: _governorateDropdownKey,
-              branchDropdownKey: _branchDropdownKey,
-              mainBranchDropdownKey: _mainBranchDropdownKey,
-              onGovernorateTap: () {
-                if (_controller.isGovernorateDropdownOpen) {
-                  Navigator.of(context).pop();
-                  _controller.setGovernorateDropdownOpen(false);
-                } else {
-                  _showGovernorateDropdown(context);
+            BlocBuilder<GoldPricesCubit, GoldPricesState>(
+              bloc: _goldPricesCubit,
+              builder: (context, state) {
+                DateTime? lastUpdate;
+                if (state is GoldPricesSuccess) {
+                  lastUpdate = state.lastUpdateTime;
+                } else if (_lastUpdateTime != null) {
+                  lastUpdate = _lastUpdateTime;
                 }
-              },
-              onBranchTap: () {
-                if (_controller.isBranchDropdownOpen) {
-                  Navigator.of(context).pop();
-                  _controller.setBranchDropdownOpen(false);
-                } else {
-                  _showBranchDropdown(context);
-                }
-              },
-              onMainBranchTap: () {
-                if (_controller.isMainBranchDropdownOpen) {
-                  Navigator.of(context).pop();
-                  _controller.setMainBranchDropdownOpen(false);
-                } else {
-                  _showMainBranchDropdown(context);
-                }
+
+                return HeaderWidget(
+                  selectedGovernorate: _controller.locationData.governorate,
+                  selectedBranch: _controller.locationData.branch,
+                  selectedMainBranch: _controller.locationData.mainBranch,
+                  isGovernorateDropdownOpen:
+                      _controller.isGovernorateDropdownOpen,
+                  isBranchDropdownOpen: _controller.isBranchDropdownOpen,
+                  isMainBranchDropdownOpen:
+                      _controller.isMainBranchDropdownOpen,
+                  governorateDropdownKey: _governorateDropdownKey,
+                  branchDropdownKey: _branchDropdownKey,
+                  mainBranchDropdownKey: _mainBranchDropdownKey,
+                  lastUpdateTime: lastUpdate,
+                  onGovernorateTap: () {
+                    if (_controller.isGovernorateDropdownOpen) {
+                      Navigator.of(context).pop();
+                      _controller.setGovernorateDropdownOpen(false);
+                    } else {
+                      _showGovernorateDropdown(context);
+                    }
+                  },
+                  onBranchTap: () {
+                    if (_controller.isBranchDropdownOpen) {
+                      Navigator.of(context).pop();
+                      _controller.setBranchDropdownOpen(false);
+                    } else {
+                      _showBranchDropdown(context);
+                    }
+                  },
+                  onMainBranchTap: () {
+                    if (_controller.isMainBranchDropdownOpen) {
+                      Navigator.of(context).pop();
+                      _controller.setMainBranchDropdownOpen(false);
+                    } else {
+                      _showMainBranchDropdown(context);
+                    }
+                  },
+                );
               },
             ),
 
@@ -412,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(height: 8.h),
             ElevatedButton(
               onPressed: () {
-                context.read<GoldPricesCubit>().fetchGoldPrices();
+                _goldPricesCubit.fetchGoldPrices();
               },
               child: Text('إعادة المحاولة'),
             ),
@@ -428,10 +491,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ? (data.getSellPrice('24') ?? 0) - (data.getBuyPrice('24') ?? 0)
         : double.tryParse(_controller.priceGap) ?? 0.0;
 
-    // Get current time for last update
-    final now = DateTime.now();
+    // Get last update time from state or use current time
+    final lastUpdateTime = _lastUpdateTime ?? DateTime.now();
     final lastUpdate =
-        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+        '${lastUpdateTime.hour.toString().padLeft(2, '0')}:${lastUpdateTime.minute.toString().padLeft(2, '0')}:${lastUpdateTime.second.toString().padLeft(2, '0')}';
 
     return Container(
       height: 61.h,
@@ -554,7 +617,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(width: 10.083.w),
               InkWell(
                 onTap: () {
-                  context.read<GoldPricesCubit>().refreshGoldPrices();
+                  _goldPricesCubit.refreshGoldPrices();
                 },
                 child: Icon(
                   Icons.refresh,

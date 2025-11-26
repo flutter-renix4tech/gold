@@ -33,7 +33,12 @@ class GoldPricesCubit extends Cubit<GoldPricesState> {
         );
 
         if (goldPricesResponse.status && goldPricesResponse.data != null) {
-          emit(GoldPricesSuccess(data: goldPricesResponse.data!));
+          emit(
+            GoldPricesSuccess(
+              data: goldPricesResponse.data!,
+              lastUpdateTime: DateTime.now(),
+            ),
+          );
         } else {
           emit(
             GoldPricesError(

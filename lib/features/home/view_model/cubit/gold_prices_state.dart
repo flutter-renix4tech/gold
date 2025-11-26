@@ -12,8 +12,12 @@ final class GoldPricesLoading extends GoldPricesState {}
 /// Success state with data
 final class GoldPricesSuccess extends GoldPricesState {
   final GoldPricesData data;
+  final DateTime lastUpdateTime;
 
-  GoldPricesSuccess({required this.data});
+  GoldPricesSuccess({
+    required this.data,
+    DateTime? lastUpdateTime,
+  }) : lastUpdateTime = lastUpdateTime ?? DateTime.now();
 }
 
 /// Error state
