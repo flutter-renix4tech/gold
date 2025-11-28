@@ -5,13 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Helper class for showing dropdown menus
 class DropdownHelper {
-  /// Show a dropdown menu at a specific position
-  static void showDropdown({
+  /// Show a dropdown menu at a specific position with generic type support
+  static void showDropdown<T>({
     required BuildContext context,
     required GlobalKey key,
-    required List<String> items,
-    required String selectedItem,
-    required ValueChanged<String> onItemSelected,
+    required List<T> items,
+    required T? selectedItem,
+    required String Function(T) getDisplayText,
+    required ValueChanged<T> onItemSelected,
     required VoidCallback onDismiss,
     IconData? icon,
   }) {
@@ -79,7 +80,7 @@ class DropdownHelper {
                                     ],
                                     Expanded(
                                       child: Text(
-                                        item,
+                                        getDisplayText(item),
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
                                           fontSize: 12.sp,
@@ -108,6 +109,8 @@ class DropdownHelper {
     ).then((_) => onDismiss());
   }
 }
+
+
 
 
 

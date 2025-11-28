@@ -28,9 +28,46 @@ class LatestPricesCubit extends Cubit<LatestPricesState> {
       );
 
       if (response.statusCode == 200 && response.data != null) {
+        // Debug: Print raw response
+        print('═══════════════════════════════════════════════════════');
+        print('📡 Raw response from /api/metals/latest:');
+        print('   ${response.data}');
+        print('═══════════════════════════════════════════════════════');
+        print('');
+
         final latestPricesResponse = LatestPricesResponse.fromJson(
           response.data as Map<String, dynamic>,
         );
+
+        // Debug: Print parsed data
+        print('═══════════════════════════════════════════════════════');
+        print('📊 Parsed LatestPricesResponse:');
+        print('   - Status: ${latestPricesResponse.status}');
+        print('   - Message: ${latestPricesResponse.message}');
+        print('   - Data count: ${latestPricesResponse.data?.length ?? 0}');
+        
+        if (latestPricesResponse.goldData != null) {
+          final goldData = latestPricesResponse.goldData!;
+          print('   - Gold Data (XAU) found:');
+          print('     * Ask (String): "${goldData.ask}"');
+          print('     * Bid (String): "${goldData.bid}"');
+          print('     * Price (String): "${goldData.price}"');
+          print('     * Price 24K (String): "${goldData.price24k}"');
+          
+          // Calculate and print price gap
+          final priceGap = goldData.getPriceGap();
+          print('     * Price Gap (ask - bid): $priceGap');
+        } else {
+          print('   - ⚠️  Gold Data (XAU) NOT FOUND!');
+          if (latestPricesResponse.data != null) {
+            print('   - Available metals:');
+            latestPricesResponse.data!.forEach((item) {
+              print('     * ${item.metal}: ask="${item.ask}", bid="${item.bid}"');
+            });
+          }
+        }
+        print('═══════════════════════════════════════════════════════');
+        print('');
 
         if (latestPricesResponse.status && latestPricesResponse.goldData != null) {
           emit(

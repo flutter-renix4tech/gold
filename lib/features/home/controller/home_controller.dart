@@ -1,9 +1,11 @@
 import 'package:aspire_tech/features/home/model/bar_quantity.dart';
+import 'package:aspire_tech/features/home/model/branch.dart';
 import 'package:aspire_tech/features/home/model/gold_bar.dart';
 import 'package:aspire_tech/features/home/model/gold_coin.dart';
 import 'package:aspire_tech/features/home/model/gold_karat.dart';
 import 'package:aspire_tech/features/home/model/home_data.dart';
 import 'package:aspire_tech/features/home/model/location_data.dart';
+import 'package:aspire_tech/features/home/model/province.dart';
 import 'package:flutter/material.dart';
 
 /// Controller for managing home screen state and business logic
@@ -29,17 +31,22 @@ class HomeController extends ChangeNotifier {
   // Location data
   LocationData _locationData = LocationData.defaultLocation();
   LocationData get locationData => _locationData;
-  void updateGovernorate(String governorate) {
-    _locationData = _locationData.copyWith(governorate: governorate);
+  
+  void updateProvince(Province? province) {
+    _locationData = _locationData.copyWith(province: province);
+    // Reset branch when province changes
+    if (province != _locationData.province) {
+      _locationData = _locationData.copyWith(branch: null);
+    }
     notifyListeners();
   }
 
-  void updateBranch(String branch) {
+  void updateBranch(Branch? branch) {
     _locationData = _locationData.copyWith(branch: branch);
     notifyListeners();
   }
 
-  void updateMainBranch(String mainBranch) {
+  void updateMainBranch(Branch? mainBranch) {
     _locationData = _locationData.copyWith(mainBranch: mainBranch);
     notifyListeners();
   }

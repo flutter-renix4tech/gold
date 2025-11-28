@@ -4,7 +4,6 @@ import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_controller.dart';
 import 'package:aspire_tech/features/home/model/gold_prices_response.dart';
-import 'package:aspire_tech/features/home/model/home_data.dart';
 import 'package:aspire_tech/features/home/model/manufacturing_costs.dart';
 import 'package:aspire_tech/features/home/service/scroll_service.dart';
 import 'package:aspire_tech/features/home/utils/home_utils.dart';
@@ -12,8 +11,11 @@ import 'package:aspire_tech/features/home/view/widgets/dropdown_helper.dart';
 import 'package:aspire_tech/features/home/view/widgets/footer_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/header_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/navigation_tabs_widget.dart';
+import 'package:aspire_tech/features/home/model/branch.dart';
+import 'package:aspire_tech/features/home/model/province.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final TextEditingController _commissionController;
   late final GoldPricesCubit _goldPricesCubit;
   late final LatestPricesCubit _latestPricesCubit;
+  late final ProvincesCubit _provincesCubit;
   Timer? _autoRefreshTimer;
   DateTime? _lastUpdateTime;
 
@@ -52,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _controller.addListener(_onControllerChanged);
     _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
     _latestPricesCubit = LatestPricesCubit()..fetchLatestPrices();
+    _provincesCubit = ProvincesCubit()..fetchProvinces();
 
     // Listen to cubit state changes to update lastUpdateTime
     _goldPricesCubit.stream.listen((state) {
@@ -91,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _commissionController.dispose();
     _goldPricesCubit.close();
     _latestPricesCubit.close();
+    _provincesCubit.close();
     super.dispose();
   }
 
@@ -111,15 +116,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showGovernorateDropdown(BuildContext context) {
+    final state = _provincesCubit.state;
+    if (state is! ProvincesSuccess) {
+      return;
+    }
+
     _controller.setGovernorateDropdownOpen(true);
 
-    DropdownHelper.showDropdown(
+    DropdownHelper.showDropdown<Province>(
       context: context,
       key: _governorateDropdownKey,
-      items: HomeData.governorates,
-      selectedItem: _controller.locationData.governorate,
-      onItemSelected: (item) {
-        _controller.updateGovernorate(item);
+      items: state.provinces,
+      selectedItem: _controller.locationData.province,
+      getDisplayText: (province) => province.name,
+      onItemSelected: (province) {
+        _controller.updateProvince(province);
         _controller.setGovernorateDropdownOpen(false);
       },
       onDismiss: () {
@@ -129,15 +140,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showBranchDropdown(BuildContext context) {
+    final state = _provincesCubit.state;
+    if (state is! ProvincesSuccess) {
+      return;
+    }
+
+    final selectedProvince = _controller.locationData.province;
+    if (selectedProvince == null) {
+      return;
+    }
+
     _controller.setBranchDropdownOpen(true);
 
-    DropdownHelper.showDropdown(
+    DropdownHelper.showDropdown<Branch>(
       context: context,
       key: _branchDropdownKey,
-      items: HomeData.branches,
+      items: selectedProvince.branches,
       selectedItem: _controller.locationData.branch,
-      onItemSelected: (item) {
-        _controller.updateBranch(item);
+      getDisplayText: (branch) => branch.name,
+      onItemSelected: (branch) {
+        _controller.updateBranch(branch);
         _controller.setBranchDropdownOpen(false);
       },
       onDismiss: () {
@@ -147,16 +169,28 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showMainBranchDropdown(BuildContext context) {
+    final state = _provincesCubit.state;
+    if (state is! ProvincesSuccess) {
+      return;
+    }
+
+    // Collect all branches from all provinces for main branch selection
+    final allBranches = <Branch>[];
+    for (final province in state.provinces) {
+      allBranches.addAll(province.branches);
+    }
+
     _controller.setMainBranchDropdownOpen(true);
 
-    DropdownHelper.showDropdown(
+    DropdownHelper.showDropdown<Branch>(
       context: context,
       key: _mainBranchDropdownKey,
-      items: HomeData.mainBranches,
+      items: allBranches,
       selectedItem: _controller.locationData.mainBranch,
+      getDisplayText: (branch) => branch.name,
       icon: Icons.store_outlined,
-      onItemSelected: (item) {
-        _controller.updateMainBranch(item);
+      onItemSelected: (branch) {
+        _controller.updateMainBranch(branch);
         _controller.setMainBranchDropdownOpen(false);
       },
       onDismiss: () {
@@ -171,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
       providers: [
         BlocProvider.value(value: _goldPricesCubit),
         BlocProvider.value(value: _latestPricesCubit),
+        BlocProvider.value(value: _provincesCubit),
       ],
       child: Scaffold(
         backgroundColor: AppColors.darkBackground,
@@ -188,9 +223,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
 
                 return HeaderWidget(
-                  selectedGovernorate: _controller.locationData.governorate,
-                  selectedBranch: _controller.locationData.branch,
-                  selectedMainBranch: _controller.locationData.mainBranch,
+                  selectedGovernorate: _controller.locationData.governorateName,
+                  selectedBranch: _controller.locationData.branchName,
+                  selectedMainBranch: _controller.locationData.mainBranchName,
                   isGovernorateDropdownOpen:
                       _controller.isGovernorateDropdownOpen,
                   isBranchDropdownOpen: _controller.isBranchDropdownOpen,
@@ -489,6 +524,19 @@ class _HomeScreenState extends State<HomeScreen> {
         double priceGap = 0.0;
         bool isPositive = false;
         DateTime? lastUpdateTime;
+        String priceGapSource = '';
+
+        print('═══════════════════════════════════════════════════════');
+        print('🔍 _buildPriceGapCard - State Check:');
+        print('   - State type: ${state.runtimeType}');
+        print('   - Is LatestPricesSuccess: ${state is LatestPricesSuccess}');
+        print('   - Is LatestPricesLoading: ${state is LatestPricesLoading}');
+        print('   - Is LatestPricesError: ${state is LatestPricesError}');
+        if (state is LatestPricesError) {
+          print('   - Error message: ${state.message}');
+        }
+        print('═══════════════════════════════════════════════════════');
+        print('');
 
         if (state is LatestPricesSuccess) {
           // Get price gap from ask - bid (NO PARSING until calculation)
@@ -496,21 +544,36 @@ class _HomeScreenState extends State<HomeScreen> {
           final bidString = state.data.bid;
 
           print('═══════════════════════════════════════════════════════');
-          print('📊 حساب الفجوة السعرية:');
-          print('   - Ask (String من API): "$askString"');
-          print('   - Bid (String من API): "$bidString"');
+          print('📊 حساب الفجوة السعرية من LatestPricesSuccess:');
+          print('   - State.data.ask (String من API): "$askString"');
+          print('   - State.data.bid (String من API): "$bidString"');
+          print('   - State.data.metal: "${state.data.metal}"');
+          print('   - State.data.id: ${state.data.id}');
 
           if (askString != null && bidString != null) {
             // Parse ONLY when needed for calculation
             final askValue = double.tryParse(askString);
             final bidValue = double.tryParse(bidString);
 
+            print('   - askValue (parsed): $askValue');
+            print('   - bidValue (parsed): $bidValue');
+
             if (askValue != null && bidValue != null) {
               priceGap = askValue - bidValue;
               isPositive = priceGap >= 0;
-              print('   - الفجوة السعرية (ask - bid): $priceGap');
-              print('   - الإشارة: ${isPositive ? "موجبة (+)" : "سالبة (-)"}');
+              priceGapSource = 'LatestPricesSuccess (ask - bid)';
+              print('   ✅ الفجوة السعرية (ask - bid): $priceGap');
+              print('   ✅ الإشارة: ${isPositive ? "موجبة (+)" : "سالبة (-)"}');
+              print('   ✅ المصدر: $priceGapSource');
+            } else {
+              print('   ⚠️  WARNING: Failed to parse ask or bid!');
+              print('   ⚠️  askValue is null: ${askValue == null}');
+              print('   ⚠️  bidValue is null: ${bidValue == null}');
             }
+          } else {
+            print('   ⚠️  WARNING: ask or bid is null!');
+            print('   ⚠️  askString is null: ${askString == null}');
+            print('   ⚠️  bidString is null: ${bidString == null}');
           }
           print('═══════════════════════════════════════════════════════');
           print('');
@@ -520,8 +583,32 @@ class _HomeScreenState extends State<HomeScreen> {
           // Fallback to default
           priceGap = double.tryParse(_controller.priceGap) ?? 0.0;
           isPositive = priceGap >= 0;
+          priceGapSource =
+              'Fallback (_controller.priceGap = "${_controller.priceGap}")';
           lastUpdateTime = _lastUpdateTime ?? DateTime.now();
+
+          print('═══════════════════════════════════════════════════════');
+          print('⚠️  استخدام Fallback value للفجوة السعرية:');
+          print('   - State ليس LatestPricesSuccess');
+          print('   - _controller.priceGap: "${_controller.priceGap}"');
+          print('   - priceGap (parsed): $priceGap');
+          print('   - المصدر: $priceGapSource');
+          print('═══════════════════════════════════════════════════════');
+          print('');
         }
+
+        // Final print before display
+        print('═══════════════════════════════════════════════════════');
+        print('📺 القيمة النهائية المعروضة في الشاشة:');
+        print('   - priceGap: $priceGap');
+        print(
+            '   - priceGap.toStringAsFixed(2): ${priceGap.toStringAsFixed(2)}');
+        print('   - gapSign: ${isPositive ? "+" : "-"}');
+        print('   - المصدر: $priceGapSource');
+        print(
+            '   - العرض النهائي: "${priceGap.toStringAsFixed(2)} ${isPositive ? "+" : "-"}"');
+        print('═══════════════════════════════════════════════════════');
+        print('');
 
         final lastUpdate =
             '${lastUpdateTime.hour.toString().padLeft(2, '0')}:${lastUpdateTime.minute.toString().padLeft(2, '0')}:${lastUpdateTime.second.toString().padLeft(2, '0')}';
@@ -658,7 +745,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   _goldPricesCubit.refreshGoldPrices();
                 },
-                child: Icon(
+                child:
+
+                    //  Image.asset("assets/images/icons/refresh.png")
+                    Icon(
                   Icons.refresh,
                   color: AppColors.goldYellow,
                   size: 16.5.sp,

@@ -60,7 +60,7 @@ class HomeDefaults {
   static const double ouncePrice = 4113.7;
 
   // Tab selection
-  static const int defaultSelectedTab = 1; // 0: Gold (ذهب), 1: Gold Bars (سبائك), 2: Gold Coins (العملات الذهبية)
+  static const int defaultSelectedTab = 0; // 0: Gold (ذهب), 1: Gold Bars (سبائك), 2: Gold Coins (العملات الذهبية)
 
   // Buy/Sell selection
   static const bool defaultIsBuySelected = false; // false for Sell
@@ -70,6 +70,3 @@ class HomeDefaults {
   static const String defaultBranch = "الفرع";
   static const String defaultMainBranch = "الفرع الرئيسي - الرياض";
 }
-
-
-

@@ -3,4 +3,6 @@ class EndPoints {
       "https://gold.renix4tech.com/api/metals/gold/karat";
   static const String latestPricesUrl =
       "https://gold.renix4tech.com/api/metals/latest";
+  static const String provincesUrl =
+      "https://gold.renix4tech.com/api/province";
 }

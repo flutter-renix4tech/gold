@@ -27,3 +27,5 @@ final class LatestPricesError extends LatestPricesState {
   LatestPricesError({required this.message});
 }
 
+
+
