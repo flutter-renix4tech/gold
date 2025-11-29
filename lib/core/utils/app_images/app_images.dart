@@ -1,5 +1,5 @@
 class AppImages {
-  static const String splashImage = "assets/images/splashImage.png";
+  static const String splashImage = "assets/images/splashImage.jpeg";
   static const String onboarding1 = "assets/images/onboarding1.png";
   static const String onboarding2 = "assets/images/onboarding2.png";
   static const String onboarding3 = "assets/images/onboarding3.png";

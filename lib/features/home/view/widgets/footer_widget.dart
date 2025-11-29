@@ -156,20 +156,20 @@ class FooterWidget extends StatelessWidget {
             banners.length * 2, (index) => banners[index % banners.length]);
 
         return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFFE4B75E),
-                const Color.fromARGB(255, 79, 62, 28),
-              ],
-            ),
-            borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(8.r),
-              bottomRight: Radius.circular(8.r),
-            ),
-          ),
+          // decoration: BoxDecoration(
+          //   gradient: LinearGradient(
+          //     begin: Alignment.topCenter,
+          //     end: Alignment.bottomCenter,
+          //     colors: [
+          //       const Color(0xFFE4B75E),
+          //       const Color.fromARGB(255, 79, 62, 28),
+          //     ],
+          //   ),
+          //   borderRadius: BorderRadius.only(
+          //     bottomLeft: Radius.circular(8.r),
+          //     bottomRight: Radius.circular(8.r),
+          //   ),
+          // ),
           padding: EdgeInsets.only(top: 4.h, bottom: 16.h),
           height: 70.h,
           child: Stack(

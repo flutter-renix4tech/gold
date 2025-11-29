@@ -69,7 +69,7 @@ class HeaderWidget extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.only(left: 0.w, top: 30.h, right: 15.w),
+          padding: EdgeInsets.only(left: 0.w, top: 25.h, right: 10.w),
           child: Column(
             children: [
               // Main content row
@@ -84,8 +84,10 @@ class HeaderWidget extends StatelessWidget {
                           children: [
                             // Vault icon
                             Image.asset(
-                              AppImages.OpenlockerIcon,
-                              width: 20.w,
+                              // AppImages.OpenlockerIcon,
+                              AppImages.splashImage,
+
+                              width: 24.w,
                               height: 24.h,
                             ),
                             SizedBox(width: 4.w),
@@ -100,7 +102,7 @@ class HeaderWidget extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 4.h),
+                        // SizedBox(height: 4.h),
                         // Date and time - show last update time
                         Text(
                           lastUpdateTime != null
@@ -114,9 +116,10 @@ class HeaderWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 4.w),
                   // Left side (in Arabic layout): Dropdowns
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       // المحافظه dropdown
                       Builder(
@@ -124,114 +127,138 @@ class HeaderWidget extends StatelessWidget {
                           return InkWell(
                             key: governorateDropdownKey,
                             onTap: onGovernorateTap,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 6.h,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    selectedGovernorate,
-                                    style: AppTextStyles.dynamiccairoGoogleFont(
-                                      fontSize: 7.sp,
-                                      color: AppColors.whiteColor,
+                            child: SizedBox(
+                              width: 65.w,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 6.h,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        selectedGovernorate,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 7.sp,
+                                          color: AppColors.whiteColor,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Icon(
-                                    isGovernorateDropdownOpen
-                                        ? Icons.keyboard_arrow_up
-                                        : Icons.keyboard_arrow_down,
-                                    color: AppColors.whiteColor,
-                                    size: 18.sp,
-                                  ),
-                                ],
+                                    SizedBox(width: 2.w),
+                                    Icon(
+                                      isGovernorateDropdownOpen
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: AppColors.whiteColor,
+                                      size: 16.sp,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );
                         },
                       ),
-                      SizedBox(height: 8.h),
+                      SizedBox(width: 3.w),
                       // الفرع dropdown
                       Builder(
                         builder: (context) {
                           return InkWell(
                             key: branchDropdownKey,
                             onTap: onBranchTap,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 6.h,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    selectedBranch,
-                                    style: AppTextStyles.dynamiccairoGoogleFont(
-                                      fontSize: 7.sp,
-                                      color: AppColors.whiteColor,
+                            child: SizedBox(
+                              width: 90.w,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 6.h,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        selectedBranch,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 7.sp,
+                                          color: AppColors.whiteColor,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Icon(
-                                    isBranchDropdownOpen
-                                        ? Icons.keyboard_arrow_up
-                                        : Icons.keyboard_arrow_down,
-                                    color: AppColors.whiteColor,
-                                    size: 18.sp,
-                                  ),
-                                ],
+                                    SizedBox(width: 2.w),
+                                    Icon(
+                                      isBranchDropdownOpen
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: AppColors.whiteColor,
+                                      size: 16.sp,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );
                         },
                       ),
-                      SizedBox(height: 8.h),
+                      // SizedBox(width: 5.w),
                       // الفرع الرئيسي - الرياض dropdown with shop icon
                       Builder(
                         builder: (context) {
                           return InkWell(
                             key: mainBranchDropdownKey,
                             onTap: onMainBranchTap,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 6.h,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Shop iconمم
-                                  Image.asset(
-                                    "assets/images/iconoirshop.png",
-                                    width: 16.w,
-                                    height: 16.h,
-                                  ),
-                                  // Icon(
-                                  //   Icons.store_outlined,
-                                  //   color: AppColors.whiteColor,
-                                  //   size: 16.sp,
-                                  // ),
-                                  SizedBox(width: 6.w),
-                                  Text(
-                                    selectedMainBranch,
-                                    style: AppTextStyles.dynamiccairoGoogleFont(
-                                      fontSize: 7.sp,
-                                      color: AppColors.whiteColor,
+                            child: SizedBox(
+                              width: 90.w,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 6.h,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Shop iconمم
+                                    Image.asset(
+                                      "assets/images/iconoirshop.png",
+                                      width: 14.w,
+                                      height: 14.h,
                                     ),
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Icon(
-                                    isMainBranchDropdownOpen
-                                        ? Icons.keyboard_arrow_up
-                                        : Icons.keyboard_arrow_down,
-                                    color: AppColors.whiteColor,
-                                    size: 18.sp,
-                                  ),
-                                ],
+                                    // Icon(
+                                    //   Icons.store_outlined,
+                                    //   color: AppColors.whiteColor,
+                                    //   size: 16.sp,
+                                    // ),
+                                    SizedBox(width: 4.w),
+                                    Expanded(
+                                      child: Text(
+                                        selectedMainBranch,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 7.sp,
+                                          color: AppColors.whiteColor,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
+                                    ),
+                                    SizedBox(width: 2.w),
+                                    Icon(
+                                      isMainBranchDropdownOpen
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: AppColors.whiteColor,
+                                      size: 16.sp,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );

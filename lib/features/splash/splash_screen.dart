@@ -110,8 +110,8 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   child: Image.asset(
                     AppImages.splashImage,
-                    width: 200,
-                    height: 200,
+                    width: 120,
+                    height: 120,
                     fit: BoxFit.contain,
                   ),
                 ),

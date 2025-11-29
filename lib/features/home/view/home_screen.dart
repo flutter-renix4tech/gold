@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
+import 'package:aspire_tech/core/utils/app_images/app_images.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_controller.dart';
 import 'package:aspire_tech/features/home/model/gold_prices_response.dart';
@@ -64,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _commissionController.addListener(_onCommissionChanged);
 
     // Initialize karat quantity controllers with empty text
-    final karats = ["18", "21", "24"];
+    final karats = ["14", "18", "21", "24"];
     for (final karat in karats) {
       final quantity = _controller.karatQuantities[karat]?.quantity ?? 0;
       final controller = TextEditingController(
@@ -196,7 +197,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Make a phone call
   Future<void> _makePhoneCall(String phoneNumber) async {
     try {
-      final uri = Uri.parse('tel:$phoneNumber');
+      // Remove spaces from phone number for tel: URI
+      final cleanNumber = phoneNumber.replaceAll(' ', '');
+      final uri = Uri.parse('tel:$cleanNumber');
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.platformDefault);
       } else {
@@ -205,6 +208,226 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       debugPrint('Error making phone call: $e');
     }
+  }
+
+  /// Open WhatsApp
+  Future<void> _openWhatsApp(String phoneNumber) async {
+    try {
+      // Remove all non-digit characters including spaces and +
+      String cleanNumber = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
+
+      // Handle numbers with country code
+      if (phoneNumber.trim().startsWith('+')) {
+        // Number already has country code, keep as is (already cleaned)
+        // cleanNumber already has country code
+      } else if (phoneNumber.trim().startsWith('00')) {
+        // Remove 00 prefix
+        cleanNumber = cleanNumber.substring(2);
+      } else if (cleanNumber.startsWith('0')) {
+        // Remove leading zero and add Egypt country code (20)
+        cleanNumber = '20${cleanNumber.substring(1)}';
+      } else if (!cleanNumber.startsWith('20') &&
+          !cleanNumber.startsWith('966')) {
+        // If no country code, add Egypt country code (20)
+        cleanNumber = '20$cleanNumber';
+      }
+
+      debugPrint(
+          'Opening WhatsApp with number: $cleanNumber (original: $phoneNumber)');
+
+      // Try WhatsApp direct scheme first (more reliable on Android)
+      // Don't check canLaunchUrl as it may return false even when WhatsApp is installed
+      try {
+        final whatsappUri = Uri.parse('whatsapp://send?phone=$cleanNumber');
+        await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
+        debugPrint('Launched WhatsApp with whatsapp:// scheme');
+        return;
+      } catch (e) {
+        debugPrint('Error with whatsapp://: $e');
+      }
+
+      // Try WhatsApp web URL
+      try {
+        final webUri = Uri.parse('https://wa.me/$cleanNumber');
+        await launchUrl(webUri, mode: LaunchMode.externalApplication);
+        debugPrint('Launched WhatsApp with wa.me URL');
+        return;
+      } catch (e) {
+        debugPrint('Error with wa.me: $e');
+      }
+
+      // Try alternative format
+      try {
+        final altUri =
+            Uri.parse('https://api.whatsapp.com/send?phone=$cleanNumber');
+        await launchUrl(altUri, mode: LaunchMode.externalApplication);
+        debugPrint('Launched WhatsApp with api.whatsapp.com URL');
+        return;
+      } catch (e) {
+        debugPrint('Error with api.whatsapp.com: $e');
+      }
+
+      debugPrint(
+          'Could not launch WhatsApp: $phoneNumber (cleaned: $cleanNumber)');
+    } catch (e) {
+      debugPrint('Error opening WhatsApp: $e');
+    }
+  }
+
+  /// Show contact options bottom sheet
+  void _showContactOptionsBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1A1A),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20.r),
+              topRight: Radius.circular(20.r),
+            ),
+          ),
+          padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Handle bar
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: Colors.grey[600],
+                  borderRadius: BorderRadius.circular(2.r),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Text(
+                "اختر طريقة التواصل",
+                style: AppTextStyles.dynamiccairoGoogleFont(
+                  fontSize: 16.sp,
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              // Phone call option
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _makePhoneCall("+20 10 66622401");
+                },
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.goldYellow.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: AppColors.goldYellow,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.phone,
+                        color: AppColors.goldYellow,
+                        size: 28.sp,
+                      ),
+                      SizedBox(width: 12.w),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "اتصال",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 14.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            "+20 10 66622401",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.goldYellow,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              // WhatsApp Egypt
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _openWhatsApp("+20 10 66622401");
+                },
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF25D366).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: const Color(0xFF25D366),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.all(8.w),
+                        child: Image.asset(
+                          AppImages.whatsappIcon,
+                          width: 32.w,
+                          height: 32.h,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "واتساب",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 14.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            "+20 10 66622401",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: const Color(0xFF25D366),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 20.h),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _showGovernorateDropdown(BuildContext context) {
@@ -397,16 +620,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "للتواصل والدعم اتصل على",
-                              style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 12.sp,
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w500,
+                            InkWell(
+                              onTap: () =>
+                                  _showContactOptionsBottomSheet(context),
+                              child: Text(
+                                "للتواصل والدعم اتصل على",
+                                style: AppTextStyles.dynamiccairoGoogleFont(
+                                  fontSize: 12.sp,
+                                  color: AppColors.whiteColor,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                             InkWell(
-                              onTap: () => _makePhoneCall("01145209670"),
+                              onTap: () =>
+                                  _showContactOptionsBottomSheet(context),
                               child: Row(children: [
                                 Text(
                                   "01145209670",
@@ -1872,7 +2100,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildQuantityInputs() {
-    final karats = ["18", "21", "24"];
+    final karats = ["14", "18", "21", "24"];
     return BlocBuilder<GoldPricesCubit, GoldPricesState>(
       bloc: _goldPricesCubit,
       buildWhen: (previous, current) => previous != current,

@@ -77,6 +77,7 @@ class HomeController extends ChangeNotifier {
 
   // Karat quantities
   final Map<String, BarQuantity> _karatQuantities = {
+    "14": BarQuantity(karat: "14"),
     "18": BarQuantity(karat: "18"),
     "21": BarQuantity(karat: "21"),
     "24": BarQuantity(karat: "24"),

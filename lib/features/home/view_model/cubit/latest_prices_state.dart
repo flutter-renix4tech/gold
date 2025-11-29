@@ -32,3 +32,4 @@ final class LatestPricesError extends LatestPricesState {
 
 
 
+
