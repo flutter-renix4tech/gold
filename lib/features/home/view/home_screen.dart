@@ -41,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final ProvincesCubit _provincesCubit;
   late final BannersCubit _bannersCubit;
   Timer? _autoRefreshTimer;
+  Timer? _scrollDebounceTimer;
   DateTime? _lastUpdateTime;
   late final ScrollController _verticalScrollController;
   bool _showFooter = false;
@@ -95,18 +96,26 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onVerticalScroll() {
     if (!_verticalScrollController.hasClients) return;
 
-    final position = _verticalScrollController.position;
-    final maxScroll = position.maxScrollExtent;
-    final currentScroll = position.pixels;
+    // Cancel previous timer to debounce scroll events
+    _scrollDebounceTimer?.cancel();
 
-    // Show footer when user is near the bottom (within 100 pixels)
-    final shouldShow = currentScroll >= maxScroll - 100;
+    // Debounce scroll events (update every 100ms instead of every frame)
+    _scrollDebounceTimer = Timer(const Duration(milliseconds: 100), () {
+      if (!_verticalScrollController.hasClients || !mounted) return;
 
-    if (shouldShow != _showFooter) {
-      setState(() {
-        _showFooter = shouldShow;
-      });
-    }
+      final position = _verticalScrollController.position;
+      final maxScroll = position.maxScrollExtent;
+      final currentScroll = position.pixels;
+
+      // Show footer when user is near the bottom (within 100 pixels)
+      final shouldShow = currentScroll >= maxScroll - 100;
+
+      if (shouldShow != _showFooter) {
+        setState(() {
+          _showFooter = shouldShow;
+        });
+      }
+    });
   }
 
   void _startAutoRefreshTimer() {
@@ -128,6 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
+    _scrollDebounceTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _verticalScrollController.removeListener(_onVerticalScroll);
     _verticalScrollController.dispose();
@@ -299,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Header Section (contains SafeArea)
             BlocBuilder<GoldPricesCubit, GoldPricesState>(
               bloc: _goldPricesCubit,
+              buildWhen: (previous, current) => previous != current,
               builder: (context, state) {
                 DateTime? lastUpdate;
                 if (state is GoldPricesSuccess) {
@@ -362,7 +373,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: AppColors.darkBackground,
                 child: SingleChildScrollView(
                   controller: _verticalScrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   child: Column(
                     children: [
                       if (_controller.selectedTab == 0 ||
@@ -388,6 +399,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               const TextSpan(text: "للتواصل والدعم اتصل على "),
                               TextSpan(
                                 text: " 01145209670",
+                                // text: " زينب اباظة محمد عارف ",
+
                                 style: AppTextStyles.dynamiccairoGoogleFont(
                                   fontSize: 12.sp,
                                   color: AppColors.goldYellow,
@@ -453,18 +466,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoldTable() {
-    return BlocBuilder<GoldPricesCubit, GoldPricesState>(
-      bloc: _goldPricesCubit,
-      builder: (context, state) {
-        if (state is GoldPricesLoading) {
+    return RepaintBoundary(
+      child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
+        bloc: _goldPricesCubit,
+        buildWhen: (previous, current) => previous != current,
+        builder: (context, state) {
+          if (state is GoldPricesLoading) {
+            return _buildGoldTableShimmer();
+          } else if (state is GoldPricesError) {
+            return _buildGoldTableError(state.message);
+          } else if (state is GoldPricesSuccess) {
+            return _buildGoldTableContent(state.data);
+          }
           return _buildGoldTableShimmer();
-        } else if (state is GoldPricesError) {
-          return _buildGoldTableError(state.message);
-        } else if (state is GoldPricesSuccess) {
-          return _buildGoldTableContent(state.data);
-        }
-        return _buildGoldTableShimmer();
-      },
+        },
+      ),
     );
   }
 
@@ -645,95 +661,42 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildPriceGapCard({GoldPricesData? data}) {
     return BlocBuilder<LatestPricesCubit, LatestPricesState>(
       bloc: _latestPricesCubit,
+      buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         double priceGap = 0.0;
         bool isPositive = false;
         DateTime? lastUpdateTime;
-        String priceGapSource = '';
 
-        print('═══════════════════════════════════════════════════════');
-        print('🔍 _buildPriceGapCard - State Check:');
-        print('   - State type: ${state.runtimeType}');
-        print('   - Is LatestPricesSuccess: ${state is LatestPricesSuccess}');
-        print('   - Is LatestPricesLoading: ${state is LatestPricesLoading}');
-        print('   - Is LatestPricesError: ${state is LatestPricesError}');
-        if (state is LatestPricesError) {
-          print('   - Error message: ${state.message}');
-        }
-        print('═══════════════════════════════════════════════════════');
-        print('');
+        // Debug prints disabled for better performance
+        // Uncomment and set _debugMode = true to enable
+        // _debugPrint('🔍 _buildPriceGapCard - State Check: ${state.runtimeType}');
 
         if (state is LatestPricesSuccess) {
           // Get price gap from ask - bid (NO PARSING until calculation)
           final askString = state.data.ask;
           final bidString = state.data.bid;
 
-          print('═══════════════════════════════════════════════════════');
-          print('📊 حساب الفجوة السعرية من LatestPricesSuccess:');
-          print('   - State.data.ask (String من API): "$askString"');
-          print('   - State.data.bid (String من API): "$bidString"');
-          print('   - State.data.metal: "${state.data.metal}"');
-          print('   - State.data.id: ${state.data.id}');
-
+          // Debug prints disabled for better performance
           if (askString != null && bidString != null) {
             // Parse ONLY when needed for calculation
             final askValue = double.tryParse(askString);
             final bidValue = double.tryParse(bidString);
 
-            print('   - askValue (parsed): $askValue');
-            print('   - bidValue (parsed): $bidValue');
-
             if (askValue != null && bidValue != null) {
               priceGap = askValue - bidValue;
               isPositive = priceGap >= 0;
-              priceGapSource = 'LatestPricesSuccess (ask - bid)';
-              print('   ✅ الفجوة السعرية (ask - bid): $priceGap');
-              print('   ✅ الإشارة: ${isPositive ? "موجبة (+)" : "سالبة (-)"}');
-              print('   ✅ المصدر: $priceGapSource');
-            } else {
-              print('   ⚠️  WARNING: Failed to parse ask or bid!');
-              print('   ⚠️  askValue is null: ${askValue == null}');
-              print('   ⚠️  bidValue is null: ${bidValue == null}');
             }
-          } else {
-            print('   ⚠️  WARNING: ask or bid is null!');
-            print('   ⚠️  askString is null: ${askString == null}');
-            print('   ⚠️  bidString is null: ${bidString == null}');
           }
-          print('═══════════════════════════════════════════════════════');
-          print('');
 
           lastUpdateTime = state.lastUpdateTime;
         } else {
           // Fallback to default
           priceGap = double.tryParse(_controller.priceGap) ?? 0.0;
           isPositive = priceGap >= 0;
-          priceGapSource =
-              'Fallback (_controller.priceGap = "${_controller.priceGap}")';
           lastUpdateTime = _lastUpdateTime ?? DateTime.now();
-
-          print('═══════════════════════════════════════════════════════');
-          print('⚠️  استخدام Fallback value للفجوة السعرية:');
-          print('   - State ليس LatestPricesSuccess');
-          print('   - _controller.priceGap: "${_controller.priceGap}"');
-          print('   - priceGap (parsed): $priceGap');
-          print('   - المصدر: $priceGapSource');
-          print('═══════════════════════════════════════════════════════');
-          print('');
         }
 
-        // Final print before display
-        print('═══════════════════════════════════════════════════════');
-        print('📺 القيمة النهائية المعروضة في الشاشة:');
-        print('   - priceGap: $priceGap');
-        print(
-            '   - priceGap.toStringAsFixed(2): ${priceGap.toStringAsFixed(2)}');
-        print('   - gapSign: ${isPositive ? "+" : "-"}');
-        print('   - المصدر: $priceGapSource');
-        print(
-            '   - العرض النهائي: "${priceGap.toStringAsFixed(2)} ${isPositive ? "+" : "-"}"');
-        print('═══════════════════════════════════════════════════════');
-        print('');
+        // Debug prints disabled for better performance
 
         final lastUpdate =
             '${lastUpdateTime.hour.toString().padLeft(2, '0')}:${lastUpdateTime.minute.toString().padLeft(2, '0')}:${lastUpdateTime.second.toString().padLeft(2, '0')}';
@@ -1030,9 +993,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoldPoundCard({GoldPricesData? data}) {
-    // Gold pound price can be calculated from per gram price * 8 (standard gold pound weight)
+    // Get gold_pound from API
     final goldPoundPrice = data != null
-        ? (double.tryParse(data.perGram) ?? 0.0) * 8
+        ? data.goldPound.toDouble()
         : _controller.goldPoundPrice.toDouble();
 
     return Container(
@@ -1066,14 +1029,15 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             height: 1.h,
             width: double.infinity,
-            margin: EdgeInsets.symmetric(vertical: 8.h),
+            margin: EdgeInsets.symmetric(vertical: 8.h, horizontal: 10.w),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
                   const Color(0xFFE4B75E),
-                  const Color(0xFF998151),
+                  const Color.fromARGB(255, 104, 86, 51),
+                  const Color(0xFFE4B75E),
                 ],
               ),
             ),
@@ -1092,15 +1056,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDollarOunceCard({GoldPricesData? data}) {
-    // Calculate ounce price from per gram price * 31.1 (standard ounce weight in grams)
-    final ouncePrice = data != null
-        ? (double.tryParse(data.perGram) ?? 0.0) * 31.1
-        : _controller.ouncePrice;
+    // Get ounce and sagha_dollar from API
+    final ouncePrice =
+        data != null ? data.ounce.toDouble() : _controller.ouncePrice;
 
-    // Dollar saga can be calculated or use default
-    final dollarSaga = data != null
-        ? (double.tryParse(data.perGram) ?? 0.0) / 100 // Approximate conversion
-        : _controller.dollarSaga;
+    // Get sagha_dollar from API
+    final dollarSaga =
+        data != null ? data.saghaDollar.toDouble() : _controller.dollarSaga;
 
     return Container(
       height: 61.h,
@@ -1173,689 +1135,649 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGoldBarsTable() {
-    return BlocBuilder<GoldPricesCubit, GoldPricesState>(
-      bloc: _goldPricesCubit,
-      builder: (context, state) {
-        GoldPricesData? goldPricesData;
-        if (state is GoldPricesSuccess) {
-          goldPricesData = state.data;
+    return RepaintBoundary(
+      child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
+        bloc: _goldPricesCubit,
+        buildWhen: (previous, current) => previous != current,
+        builder: (context, state) {
+          GoldPricesData? goldPricesData;
+          if (state is GoldPricesSuccess) {
+            goldPricesData = state.data;
 
-          // Debug: Print API data - NO PARSING, use original String values
-          print('═══════════════════════════════════════════════════════');
-          print('📡 بيانات أسعار الذهب من API (جدول السبائك) - القيم الأصلية:');
-          print('───────────────────────────────────────────────────────');
-          print(
-              '💰 سعر عيار 24K (String من API): "${goldPricesData.getSellPriceString('24')}"');
-          print(
-              '💰 سعر عيار 21K (String من API): "${goldPricesData.getSellPriceString('21')}"');
-          print(
-              '💰 سعر عيار 18K (String من API): "${goldPricesData.getSellPriceString('18')}"');
-          print(
-              '💰 سعر عيار 14K (String من API): "${goldPricesData.getSellPriceString('14')}"');
-          print(
-              '📊 جميع أسعار العيارات (Map الأصلي): ${goldPricesData.karatPrices}');
-          print('═══════════════════════════════════════════════════════');
-          print('');
-        } else if (state is GoldPricesError) {
-          print('❌ خطأ في جلب بيانات أسعار الذهب: ${state.message}');
-        } else if (state is GoldPricesLoading) {
-          print('⏳ جاري جلب بيانات أسعار الذهب...');
-        }
+            // Debug prints disabled for better performance
+          }
 
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: AppColors.goldYellow,
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(24.r),
-            ),
-            padding: EdgeInsets.all(0.5.w), // Border width
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.transparent,
+                border: Border.all(
+                  color: AppColors.goldYellow,
+                  width: 1,
+                ),
                 borderRadius: BorderRadius.circular(24.r),
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    children: [
-                      // Vertical gradient lines (continuous) - 3 lines dividing 4 columns
-                      Positioned(
-                        left: constraints.maxWidth / 4,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+              padding: EdgeInsets.all(0.5.w), // Border width
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return Stack(
+                      children: [
+                        // Vertical gradient lines (continuous) - 3 lines dividing 4 columns
+                        Positioned(
+                          left: constraints.maxWidth / 4,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: constraints.maxWidth / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+                        Positioned(
+                          left: constraints.maxWidth / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 3 * constraints.maxWidth / 4,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+                        Positioned(
+                          left: 3 * constraints.maxWidth / 4,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      // Table content
-                      Column(
-                        children: [
-                          // Table header
-                          IntrinsicHeight(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 9.4.h, horizontal: 8.w),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: AppColors.goldYellow,
-                                    width: 1,
+                        // Table content
+                        Column(
+                          children: [
+                            // Table header
+                            IntrinsicHeight(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 9.4.h, horizontal: 8.w),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.goldYellow,
+                                      width: 1,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // الوزن (Weight) - First column from right
-                                  Expanded(
-                                    child: Text(
-                                      "الوزن",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // الوزن (Weight) - First column from right
+                                    Expanded(
+                                      child: Text(
+                                        "الوزن",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // BTC - Second column
-                                  Expanded(
-                                    child: Text(
-                                      "BTC",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // BTC - Second column
+                                    Expanded(
+                                      child: Text(
+                                        "BTC",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // SAM - Third column
-                                  Expanded(
-                                    child: Text(
-                                      "SAM",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // SAM - Third column
+                                    Expanded(
+                                      child: Text(
+                                        "SAM",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // Gold Era - Fourth column (leftmost)
-                                  Expanded(
-                                    child: Text(
-                                      "Gold Era",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // Gold Era - Fourth column (leftmost)
+                                    Expanded(
+                                      child: Text(
+                                        "Gold Era",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          // Table rows
-                          ..._controller.goldBars.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final bar = entry.value;
-                            final isLast =
-                                index == _controller.goldBars.length - 1;
+                            // Table rows
+                            ..._controller.goldBars
+                                .asMap()
+                                .entries
+                                .map((entry) {
+                              final index = entry.key;
+                              final bar = entry.value;
+                              final isLast =
+                                  index == _controller.goldBars.length - 1;
 
-                            // Calculate values: (24K price * weight) + (manufacturing cost per gram * weight)
-                            // Get original String value from API - NO PARSING until calculation
-                            final price24KString =
-                                goldPricesData?.getSellPriceString('24');
-                            print(
-                                '💰 Original 24K price from API (String): "$price24KString"');
+                              // Calculate values: (24K price * weight) + (manufacturing cost per gram * weight)
+                              // Get original String value from API - NO PARSING until calculation
+                              final price24KString =
+                                  goldPricesData?.getSellPriceString('24');
+                              // Debug prints disabled for better performance
 
-                            // Parse ONLY when needed for calculation - single point of conversion
-                            final weightInGrams =
-                                ManufacturingCosts.parseWeight(bar.weight);
-                            final price24K = price24KString != null
-                                ? double.tryParse(price24KString) ?? 0.0
-                                : 0.0;
-                            final basePrice = price24K * weightInGrams;
+                              // Parse ONLY when needed for calculation - single point of conversion
+                              final weightInGrams =
+                                  ManufacturingCosts.parseWeight(bar.weight);
+                              final price24K = price24KString != null
+                                  ? double.tryParse(price24KString) ?? 0.0
+                                  : 0.0;
+                              final basePrice = price24K * weightInGrams;
 
-                            // Manufacturing cost is per gram, so multiply by weight
-                            final btcManufacturingPerGram =
-                                ManufacturingCosts.getBarManufacturingCost(
-                                        bar.weight, "BTC") ??
-                                    0;
-                            final samManufacturingPerGram =
-                                ManufacturingCosts.getBarManufacturingCost(
-                                        bar.weight, "SAM") ??
-                                    0;
-                            final goldEraManufacturingPerGram =
-                                ManufacturingCosts.getBarManufacturingCost(
-                                        bar.weight, "Gold Era") ??
-                                    0;
+                              // Manufacturing cost is per gram, so multiply by weight
+                              final btcManufacturingPerGram =
+                                  ManufacturingCosts.getBarManufacturingCost(
+                                          bar.weight, "BTC") ??
+                                      0;
+                              final samManufacturingPerGram =
+                                  ManufacturingCosts.getBarManufacturingCost(
+                                          bar.weight, "SAM") ??
+                                      0;
+                              final goldEraManufacturingPerGram =
+                                  ManufacturingCosts.getBarManufacturingCost(
+                                          bar.weight, "Gold Era") ??
+                                      0;
 
-                            final btcManufacturing =
-                                btcManufacturingPerGram * weightInGrams;
-                            final samManufacturing =
-                                samManufacturingPerGram * weightInGrams;
-                            final goldEraManufacturing =
-                                goldEraManufacturingPerGram * weightInGrams;
+                              final btcManufacturing =
+                                  btcManufacturingPerGram * weightInGrams;
+                              final samManufacturing =
+                                  samManufacturingPerGram * weightInGrams;
+                              final goldEraManufacturing =
+                                  goldEraManufacturingPerGram * weightInGrams;
 
-                            final btcValue =
-                                (basePrice + btcManufacturing).toInt();
-                            final samValue =
-                                (basePrice + samManufacturing).toInt();
-                            final goldEraValue =
-                                (basePrice + goldEraManufacturing).toInt();
+                              final btcValue =
+                                  (basePrice + btcManufacturing).toInt();
+                              final samValue =
+                                  (basePrice + samManufacturing).toInt();
+                              final goldEraValue =
+                                  (basePrice + goldEraManufacturing).toInt();
 
-                            // Debug: Print all calculations to terminal
-                            print(
-                                '═══════════════════════════════════════════════════════');
-                            print('📊 حساب قيمة السبيكة: ${bar.weight}');
-                            print(
-                                '───────────────────────────────────────────────────────');
-                            print('⚖️  الوزن بالجرام: $weightInGrams');
-                            print('💰 سعر عيار 24K للجرام: $price24K');
-                            print('💵 السعر الأساسي (24K × الوزن): $basePrice');
-                            print('');
-                            print('🏭 المصنعية لكل جرام:');
-                            print('   - BTC: $btcManufacturingPerGram');
-                            print('   - SAM: $samManufacturingPerGram');
-                            print(
-                                '   - Gold Era: $goldEraManufacturingPerGram');
-                            print('');
-                            print('🏭 إجمالي المصنعية (المصنعية × الوزن):');
-                            print(
-                                '   - BTC: $btcManufacturing (${btcManufacturingPerGram} × $weightInGrams)');
-                            print(
-                                '   - SAM: $samManufacturing (${samManufacturingPerGram} × $weightInGrams)');
-                            print(
-                                '   - Gold Era: $goldEraManufacturing (${goldEraManufacturingPerGram} × $weightInGrams)');
-                            print('');
-                            print(
-                                '💎 القيمة النهائية (السعر الأساسي + المصنعية):');
-                            print(
-                                '   - BTC: $btcValue ($basePrice + $btcManufacturing)');
-                            print(
-                                '   - SAM: $samValue ($basePrice + $samManufacturing)');
-                            print(
-                                '   - Gold Era: $goldEraValue ($basePrice + $goldEraManufacturing)');
-                            print(
-                                '═══════════════════════════════════════════════════════');
-                            print('');
+                              // Debug prints disabled for better performance
 
-                            return IntrinsicHeight(
-                              child: Stack(
-                                children: [
-                                  // Horizontal gradient line at bottom (except last row)
-                                  if (!isLast)
-                                    Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        height: 1.h,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.centerLeft,
-                                            end: Alignment.centerRight,
-                                            colors: [
-                                              const Color(0xFFE4B75E),
-                                              const Color(0xFF998151),
-                                            ],
+                              return IntrinsicHeight(
+                                child: Stack(
+                                  children: [
+                                    // Horizontal gradient line at bottom (except last row)
+                                    if (!isLast)
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        child: Container(
+                                          height: 1.h,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.centerLeft,
+                                              end: Alignment.centerRight,
+                                              colors: [
+                                                const Color(0xFFE4B75E),
+                                                const Color(0xFF998151),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 8.h, horizontal: 8.w),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          // الوزن (Weight) - First column from right
+                                          Expanded(
+                                            child: Text(
+                                              bar.weight,
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // BTC - Second column
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(btcValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // SAM - Third column
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(samValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // Gold Era - Fourth column (leftmost)
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(
+                                                  goldEraValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 8.h, horizontal: 8.w),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        // الوزن (Weight) - First column from right
-                                        Expanded(
-                                          child: Text(
-                                            bar.weight,
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // BTC - Second column
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(btcValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // SAM - Third column
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(samValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // Gold Era - Fourth column (leftmost)
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(
-                                                goldEraValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
   Widget _buildGoldCoinsTable() {
-    return BlocBuilder<GoldPricesCubit, GoldPricesState>(
-      bloc: _goldPricesCubit,
-      builder: (context, state) {
-        GoldPricesData? goldPricesData;
-        if (state is GoldPricesSuccess) {
-          goldPricesData = state.data;
-        }
+    return RepaintBoundary(
+      child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
+        bloc: _goldPricesCubit,
+        buildWhen: (previous, current) => previous != current,
+        builder: (context, state) {
+          GoldPricesData? goldPricesData;
+          if (state is GoldPricesSuccess) {
+            goldPricesData = state.data;
+          }
 
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: AppColors.goldYellow,
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(24.r),
-            ),
-            padding: EdgeInsets.all(0.5.w), // Border width
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.transparent,
+                border: Border.all(
+                  color: AppColors.goldYellow,
+                  width: 1,
+                ),
                 borderRadius: BorderRadius.circular(24.r),
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    children: [
-                      // Vertical gradient lines (continuous) - 3 lines dividing 4 columns
-                      Positioned(
-                        left: constraints.maxWidth / 4,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+              padding: EdgeInsets.all(0.5.w), // Border width
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return Stack(
+                      children: [
+                        // Vertical gradient lines (continuous) - 3 lines dividing 4 columns
+                        Positioned(
+                          left: constraints.maxWidth / 4,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: constraints.maxWidth / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+                        Positioned(
+                          left: constraints.maxWidth / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 3 * constraints.maxWidth / 4,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 1.w,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0xFFE4B75E),
-                                const Color(0xFF998151),
-                              ],
+                        Positioned(
+                          left: 3 * constraints.maxWidth / 4,
+                          top: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 1.w,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFFE4B75E),
+                                  const Color(0xFF998151),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      // Table content
-                      Column(
-                        children: [
-                          // Table header
-                          IntrinsicHeight(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 9.4.h, horizontal: 8.w),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: AppColors.goldYellow,
-                                    width: 1,
+                        // Table content
+                        Column(
+                          children: [
+                            // Table header
+                            IntrinsicHeight(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 9.4.h, horizontal: 8.w),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.goldYellow,
+                                      width: 1,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // الوزن (Weight) - First column from right
-                                  Expanded(
-                                    child: Text(
-                                      "الوزن",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // الوزن (Weight) - First column from right
+                                    Expanded(
+                                      child: Text(
+                                        "الوزن",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // BTC - Second column
-                                  Expanded(
-                                    child: Text(
-                                      "BTC",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // BTC - Second column
+                                    Expanded(
+                                      child: Text(
+                                        "BTC",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // SAM - Third column
-                                  Expanded(
-                                    child: Text(
-                                      "SAM",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // SAM - Third column
+                                    Expanded(
+                                      child: Text(
+                                        "SAM",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  // Gold Era - Fourth column (leftmost)
-                                  Expanded(
-                                    child: Text(
-                                      "Gold Era",
-                                      textAlign: TextAlign.center,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.bold,
+                                    // Gold Era - Fourth column (leftmost)
+                                    Expanded(
+                                      child: Text(
+                                        "Gold Era",
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles
+                                            .dynamiccairoGoogleFont(
+                                          fontSize: 10.sp,
+                                          color: AppColors.whiteColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          // Table rows
-                          ..._controller.goldCoins.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final coin = entry.value;
-                            final isLast =
-                                index == _controller.goldCoins.length - 1;
+                            // Table rows
+                            ..._controller.goldCoins
+                                .asMap()
+                                .entries
+                                .map((entry) {
+                              final index = entry.key;
+                              final coin = entry.value;
+                              final isLast =
+                                  index == _controller.goldCoins.length - 1;
 
-                            // Calculate values: (21K price * weight) + (manufacturing cost per gram * weight)
-                            // Get original String value from API - NO PARSING until calculation
-                            final price21KString =
-                                goldPricesData?.getSellPriceString('21');
-                            print(
-                                '💰 Original 21K price from API (String): "$price21KString"');
+                              // Calculate values: (21K price * weight) + (manufacturing cost per gram * weight)
+                              // Get original String value from API - NO PARSING until calculation
+                              final price21KString =
+                                  goldPricesData?.getSellPriceString('21');
+                              // Debug prints disabled for better performance
 
-                            // Parse ONLY when needed for calculation - single point of conversion
-                            final weightInGrams =
-                                ManufacturingCosts.parseCoinWeight(coin.weight);
-                            final price21K = price21KString != null
-                                ? double.tryParse(price21KString) ?? 0.0
-                                : 0.0;
-                            final basePrice = price21K * weightInGrams;
+                              // Parse ONLY when needed for calculation - single point of conversion
+                              final weightInGrams =
+                                  ManufacturingCosts.parseCoinWeight(
+                                      coin.weight);
+                              final price21K = price21KString != null
+                                  ? double.tryParse(price21KString) ?? 0.0
+                                  : 0.0;
+                              final basePrice = price21K * weightInGrams;
 
-                            // Manufacturing cost is per gram, so multiply by weight
-                            final btcManufacturingPerGram =
-                                ManufacturingCosts.getCoinManufacturingCost(
-                                        coin.weight, "BTC") ??
-                                    0;
-                            final samManufacturingPerGram =
-                                ManufacturingCosts.getCoinManufacturingCost(
-                                        coin.weight, "SAM") ??
-                                    0;
-                            final goldEraManufacturingPerGram =
-                                ManufacturingCosts.getCoinManufacturingCost(
-                                        coin.weight, "Gold Era") ??
-                                    0;
+                              // Manufacturing cost is per gram, so multiply by weight
+                              final btcManufacturingPerGram =
+                                  ManufacturingCosts.getCoinManufacturingCost(
+                                          coin.weight, "BTC") ??
+                                      0;
+                              final samManufacturingPerGram =
+                                  ManufacturingCosts.getCoinManufacturingCost(
+                                          coin.weight, "SAM") ??
+                                      0;
+                              final goldEraManufacturingPerGram =
+                                  ManufacturingCosts.getCoinManufacturingCost(
+                                          coin.weight, "Gold Era") ??
+                                      0;
 
-                            final btcManufacturing =
-                                btcManufacturingPerGram * weightInGrams;
-                            final samManufacturing =
-                                samManufacturingPerGram * weightInGrams;
-                            final goldEraManufacturing =
-                                goldEraManufacturingPerGram * weightInGrams;
+                              final btcManufacturing =
+                                  btcManufacturingPerGram * weightInGrams;
+                              final samManufacturing =
+                                  samManufacturingPerGram * weightInGrams;
+                              final goldEraManufacturing =
+                                  goldEraManufacturingPerGram * weightInGrams;
 
-                            final btcValue =
-                                (basePrice + btcManufacturing).toInt();
-                            final samValue =
-                                (basePrice + samManufacturing).toInt();
-                            final goldEraValue =
-                                (basePrice + goldEraManufacturing).toInt();
+                              final btcValue =
+                                  (basePrice + btcManufacturing).toInt();
+                              final samValue =
+                                  (basePrice + samManufacturing).toInt();
+                              final goldEraValue =
+                                  (basePrice + goldEraManufacturing).toInt();
 
-                            return IntrinsicHeight(
-                              child: Stack(
-                                children: [
-                                  // Horizontal gradient line at bottom (except last row)
-                                  if (!isLast)
-                                    Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        height: 1.h,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.centerLeft,
-                                            end: Alignment.centerRight,
-                                            colors: [
-                                              const Color(0xFFE4B75E),
-                                              const Color(0xFF998151),
-                                            ],
+                              return IntrinsicHeight(
+                                child: Stack(
+                                  children: [
+                                    // Horizontal gradient line at bottom (except last row)
+                                    if (!isLast)
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        child: Container(
+                                          height: 1.h,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.centerLeft,
+                                              end: Alignment.centerRight,
+                                              colors: [
+                                                const Color(0xFFE4B75E),
+                                                const Color(0xFF998151),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 8.h, horizontal: 8.w),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          // الوزن (Weight) - First column from right
+                                          Expanded(
+                                            child: Text(
+                                              coin.weight,
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // BTC - Second column
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(btcValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // SAM - Third column
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(samValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          // Gold Era - Fourth column (leftmost)
+                                          Expanded(
+                                            child: Text(
+                                              HomeUtils.formatNumber(
+                                                  goldEraValue),
+                                              textAlign: TextAlign.center,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 8.sp,
+                                                color: AppColors.whiteColor,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 8.h, horizontal: 8.w),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        // الوزن (Weight) - First column from right
-                                        Expanded(
-                                          child: Text(
-                                            coin.weight,
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // BTC - Second column
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(btcValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // SAM - Third column
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(samValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        // Gold Era - Fourth column (leftmost)
-                                        Expanded(
-                                          child: Text(
-                                            HomeUtils.formatNumber(
-                                                goldEraValue),
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 8.sp,
-                                              color: AppColors.whiteColor,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -1952,6 +1874,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final karats = ["18", "21", "24"];
     return BlocBuilder<GoldPricesCubit, GoldPricesState>(
       bloc: _goldPricesCubit,
+      buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -2223,115 +2146,117 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildAccountSummary() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Title outside the container
-          Text(
-            "نتيجه الحساب",
-            style: AppTextStyles.dynamiccairoGoogleFont(
-              fontSize: 11.sp,
-              color: AppColors.whiteColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: 15.h),
-          // Main container with golden border and gradient
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withOpacity(0.1),
-                  const Color(0xFF3F3F46).withOpacity(0.1),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(
-                color: AppColors.goldYellow,
-                width: 1,
+    return RepaintBoundary(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Title outside the container
+            Text(
+              "نتيجه الحساب",
+              style: AppTextStyles.dynamiccairoGoogleFont(
+                fontSize: 11.sp,
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
-              bloc: _goldPricesCubit,
-              builder: (context, goldState) {
-                GoldPricesData? goldPricesData;
-                if (goldState is GoldPricesSuccess) {
-                  goldPricesData = goldState.data;
-                }
+            SizedBox(height: 15.h),
+            // Main container with golden border and gradient
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withOpacity(0.1),
+                    const Color(0xFF3F3F46).withOpacity(0.1),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24.r),
+                border: Border.all(
+                  color: AppColors.goldYellow,
+                  width: 1,
+                ),
+              ),
+              child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
+                bloc: _goldPricesCubit,
+                builder: (context, goldState) {
+                  GoldPricesData? goldPricesData;
+                  if (goldState is GoldPricesSuccess) {
+                    goldPricesData = goldState.data;
+                  }
 
-                final totalValue = goldPricesData != null
-                    ? _controller.calculateTotalValue(
-                        goldPricesData,
-                        _controller.isBuySelected,
-                      )
-                    : 0;
-                final finalValue = goldPricesData != null
-                    ? _controller.calculateFinalValue(
-                        goldPricesData,
-                        _controller.isBuySelected,
-                      )
-                    : 0;
+                  final totalValue = goldPricesData != null
+                      ? _controller.calculateTotalValue(
+                          goldPricesData,
+                          _controller.isBuySelected,
+                        )
+                      : 0;
+                  final finalValue = goldPricesData != null
+                      ? _controller.calculateFinalValue(
+                          goldPricesData,
+                          _controller.isBuySelected,
+                        )
+                      : 0;
 
-                return Column(
-                  children: [
-                    // قيمة السبائك
-                    _buildSummaryRow("قيمه السبائك", totalValue),
-                    SizedBox(height: 10.h),
-                    // عمولة المحل
-                    _buildSummaryRow(
-                        "عموله المحل", _controller.commissionValue),
-                    SizedBox(height: 25.h),
-                    // القيمة النهائية (highlighted with gradient)
-                    Container(
-                      padding: EdgeInsets.all(12.w),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            const Color(0xFF998151).withOpacity(0.3),
-                            const Color(0xFF332B1B).withOpacity(0.3),
+                  return Column(
+                    children: [
+                      // قيمة السبائك
+                      _buildSummaryRow("قيمه السبائك", totalValue),
+                      SizedBox(height: 10.h),
+                      // عمولة المحل
+                      _buildSummaryRow(
+                          "عموله المحل", _controller.commissionValue),
+                      SizedBox(height: 25.h),
+                      // القيمة النهائية (highlighted with gradient)
+                      Container(
+                        padding: EdgeInsets.all(12.w),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              const Color(0xFF998151).withOpacity(0.3),
+                              const Color(0xFF332B1B).withOpacity(0.3),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: AppColors.goldYellow,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "القيمه النهائيه",
+                              style: AppTextStyles.dynamiccairoGoogleFont(
+                                fontSize: 10.sp,
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              "${HomeUtils.formatNumber(finalValue)} ر.س",
+                              style: AppTextStyles.dynamiccairoGoogleFont(
+                                fontSize: 10.sp,
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
-                          color: AppColors.goldYellow,
-                          width: 1,
-                        ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            "القيمه النهائيه",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 10.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            "${HomeUtils.formatNumber(finalValue)} ر.س",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 10.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

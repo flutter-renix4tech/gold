@@ -37,6 +37,9 @@ class GoldPricesData {
   final int buySellDifference18;
   final int buySellDifference21;
   final int buySellDifference24;
+  final int goldPound;
+  final int ounce;
+  final int saghaDollar;
   final Map<String, String> karatPrices;
 
   const GoldPricesData({
@@ -46,18 +49,14 @@ class GoldPricesData {
     required this.buySellDifference18,
     required this.buySellDifference21,
     required this.buySellDifference24,
+    required this.goldPound,
+    required this.ounce,
+    required this.saghaDollar,
     required this.karatPrices,
   });
 
   factory GoldPricesData.fromJson(Map<String, dynamic> json) {
     final karatPricesJson = json['karat_prices'] as Map<String, dynamic>? ?? {};
-
-    // Debug: Print raw JSON values - NO CONVERSION, use as-is
-    print('═══════════════════════════════════════════════════════');
-    print('📥 Raw karat_prices from JSON (NO PARSING/CASTING):');
-    karatPricesJson.forEach((key, value) {
-      print('   - $key: $value (type: ${value.runtimeType}) - USED AS-IS');
-    });
 
     // NO CASTING OR PARSING - Use values directly from JSON
     // If JSON has String, use String. If it has num, keep as num in the map
@@ -77,13 +76,6 @@ class GoldPricesData {
       },
     );
 
-    print('📤 Final karat_prices map (stored as String for consistency):');
-    karatPrices.forEach((key, value) {
-      print('   - $key: "$value" (exact value from API)');
-    });
-    print('═══════════════════════════════════════════════════════');
-    print('');
-
     return GoldPricesData(
       baseCurrency: json['base_currency'] as String? ?? 'EGP',
       perGram: json['per_gram'] as String? ?? '0',
@@ -91,6 +83,9 @@ class GoldPricesData {
       buySellDifference18: _parseInt(json['buy_sell_difference_18']),
       buySellDifference21: _parseInt(json['buy_sell_difference_21']),
       buySellDifference24: _parseInt(json['buy_sell_difference_24']),
+      goldPound: _parseInt(json['gold_pound']),
+      ounce: _parseInt(json['ounce']),
+      saghaDollar: _parseInt(json['sagha_dollar']),
       karatPrices: karatPrices,
     );
   }
@@ -128,13 +123,8 @@ class GoldPricesData {
     final key = karat.endsWith('K') ? karat : '${karat}K';
     final priceStr = karatPrices[key];
     if (priceStr == null) {
-      print('⚠️  WARNING: Price not found for karat: $karat (key: $key)');
-      print('   Available keys: ${karatPrices.keys}');
       return null;
     }
-    print('💰 getSellPriceString($karat):');
-    print('   - Key: $key');
-    print('   - Original String value from API: "$priceStr" (NO PARSING)');
     return priceStr; // Return original String - NO PARSING
   }
 
@@ -144,13 +134,7 @@ class GoldPricesData {
     final priceStr = getSellPriceString(karat);
     if (priceStr == null) return null;
     // Parse ONLY when needed for calculations - this is the single point of conversion
-    final parsed = double.tryParse(priceStr);
-    if (parsed == null) {
-      print('   ⚠️  WARNING: Failed to parse price string: $priceStr');
-    } else {
-      print('   - Parsed to double for calculation: $parsed');
-    }
-    return parsed;
+    return double.tryParse(priceStr);
   }
 
   /// Get buy price for a karat (sell price - difference)
@@ -169,6 +153,9 @@ class GoldPricesData {
       'buy_sell_difference_18': buySellDifference18,
       'buy_sell_difference_21': buySellDifference21,
       'buy_sell_difference_24': buySellDifference24,
+      'gold_pound': goldPound,
+      'ounce': ounce,
+      'sagha_dollar': saghaDollar,
       'karat_prices': karatPrices,
     };
   }

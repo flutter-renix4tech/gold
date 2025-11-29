@@ -67,7 +67,7 @@ class HeaderWidget extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.only(left: 10.w, top: 30.h),
+          padding: EdgeInsets.only(left: 0.w, top: 40.h, right: 15.w),
           child: Column(
             children: [
               // Main content row
