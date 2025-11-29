@@ -2407,7 +2407,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              "${HomeUtils.formatNumber(finalValue)} ر.س",
+                              "${HomeUtils.formatNumber(finalValue)} ج.م",
                               style: AppTextStyles.dynamiccairoGoogleFont(
                                 fontSize: 10.sp,
                                 color: AppColors.whiteColor,
@@ -2452,7 +2452,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Text(
-            "${HomeUtils.formatNumber(value)} ر.س",
+            "${HomeUtils.formatNumber(value)} ج.م",
             style: AppTextStyles.dynamiccairoGoogleFont(
               fontSize: 10.sp,
               color: AppColors.whiteColor,

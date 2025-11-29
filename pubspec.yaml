@@ -57,6 +57,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
 
@@ -87,3 +88,10 @@ flutter:
           weight: 900
         - asset: assets/fonts/Cairo/static/Cairo-ExtraLight.ttf
           weight: 200
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/splashImage.jpeg"
+  adaptive_icon_background: "#998151"
+  adaptive_icon_foreground: "assets/images/splashImage.jpeg"
