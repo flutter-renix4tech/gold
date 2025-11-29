@@ -75,19 +75,32 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Bar quantities
-  final Map<String, BarQuantity> _barQuantities = {
-    "1g": BarQuantity(weight: "1g"),
-    "2.5g": BarQuantity(weight: "2.5g"),
-    "5g": BarQuantity(weight: "5g"),
-    "10g": BarQuantity(weight: "10g"),
+  // Karat quantities
+  final Map<String, BarQuantity> _karatQuantities = {
+    "18": BarQuantity(karat: "18"),
+    "21": BarQuantity(karat: "21"),
+    "24": BarQuantity(karat: "24"),
   };
 
-  Map<String, BarQuantity> get barQuantities => Map.unmodifiable(_barQuantities);
+  Map<String, BarQuantity> get karatQuantities => Map.unmodifiable(_karatQuantities);
 
-  void updateBarQuantity(String weight, int delta) {
-    _barQuantities[weight]?.updateQuantity(delta);
+  void updateKaratQuantity(String karat, int delta) {
+    _karatQuantities[karat]?.updateQuantity(delta);
     notifyListeners();
+  }
+
+  void setKaratQuantity(String karat, int quantity) {
+    _karatQuantities[karat]?.setQuantity(quantity);
+    notifyListeners();
+  }
+
+  // Keep old method for backward compatibility (will be removed later)
+  @Deprecated('Use karatQuantities instead')
+  Map<String, BarQuantity> get barQuantities => _karatQuantities;
+
+  @Deprecated('Use updateKaratQuantity instead')
+  void updateBarQuantity(String karat, int delta) {
+    updateKaratQuantity(karat, delta);
   }
 
   // Commission
@@ -123,20 +136,97 @@ class HomeController extends ChangeNotifier {
   }
 
   // Calculations
-  int get totalBarsValue {
+  // Note: These calculations now require GoldPricesData from the cubit
+  // They will be calculated in the UI where we have access to the cubit state
+  
+  int get commissionValue => _shopCommission.round();
+
+  // Helper method to calculate total value (called from UI with GoldPricesData)
+  int calculateTotalValue(
+    dynamic goldPricesData,
+    bool isBuy,
+  ) {
+    if (goldPricesData == null) {
+      debugPrint('═══════════════════════════════════════════════════════');
+      debugPrint('⚠️  calculateTotalValue: goldPricesData is null');
+      debugPrint('═══════════════════════════════════════════════════════');
+      return 0;
+    }
+    
+    debugPrint('═══════════════════════════════════════════════════════');
+    debugPrint('💰 حساب القيمة الإجمالية');
+    debugPrint('   نوع العملية: ${isBuy ? "شراء" : "بيع"}');
+    debugPrint('───────────────────────────────────────────────────────');
+    
     int total = 0;
-    _barQuantities.forEach((weight, barQuantity) {
-      if (barQuantity.quantity > 0) {
-        final bar = goldBars.firstWhere((b) => b.weight == weight);
-        // Use SAM price as default (middle column)
-        total += bar.sam * barQuantity.quantity;
+    _karatQuantities.forEach((karat, karatQuantity) {
+      if (karatQuantity.quantity > 0) {
+        final quantity = karatQuantity.quantity;
+        
+        debugPrint('📊 عيار $karat:');
+        debugPrint('   الكمية: $quantity جرام');
+        
+        if (isBuy) {
+          // الشراء: ((سعر البيع - buy_sell_difference) × الكمية)
+          final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
+          final buySellDifference = goldPricesData.getBuySellDifference(karat);
+          final buyPrice = sellPrice - buySellDifference;
+          final itemTotal = ((buyPrice * quantity).round() as int);
+          total += itemTotal;
+          
+          debugPrint('   سعر البيع للجرام: $sellPrice');
+          debugPrint('   فرق البيع/الشراء: $buySellDifference');
+          debugPrint('   سعر الشراء للجرام: $buyPrice (بيع - فرق)');
+          debugPrint('   قيمة العيار: $itemTotal (سعر الشراء × الكمية)');
+        } else {
+          // البيع: (سعر البيع × الكمية)
+          final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
+          final itemTotal = ((sellPrice * quantity).round() as int);
+          total += itemTotal;
+          
+          debugPrint('   سعر البيع للجرام: $sellPrice');
+          debugPrint('   قيمة العيار: $itemTotal (سعر البيع × الكمية)');
+        }
+        debugPrint('');
       }
     });
+    
+    debugPrint('───────────────────────────────────────────────────────');
+    debugPrint('✅ القيمة الإجمالية: $total');
+    debugPrint('═══════════════════════════════════════════════════════');
+    
     return total;
   }
 
-  int get commissionValue => _shopCommission.round();
+  // Helper method to calculate final value (called from UI with GoldPricesData)
+  int calculateFinalValue(
+    dynamic goldPricesData,
+    bool isBuy,
+  ) {
+    debugPrint('═══════════════════════════════════════════════════════');
+    debugPrint('💎 حساب القيمة النهائية');
+    debugPrint('═══════════════════════════════════════════════════════');
+    
+    final total = calculateTotalValue(goldPricesData, isBuy);
+    final commission = commissionValue;
+    final finalValue = total + commission;
+    
+    debugPrint('───────────────────────────────────────────────────────');
+    debugPrint('📋 ملخص الحساب:');
+    debugPrint('   القيمة الإجمالية: $total');
+    debugPrint('   عمولة المحل: $commission');
+    debugPrint('   القيمة النهائية: $finalValue (إجمالي + عمولة)');
+    debugPrint('═══════════════════════════════════════════════════════');
+    debugPrint('');
+    
+    return finalValue;
+  }
 
-  int get finalValue => totalBarsValue - commissionValue;
+  // Keep old methods for backward compatibility (will be removed later)
+  @Deprecated('Use calculateTotalValue instead')
+  int get totalBarsValue => 0;
+
+  @Deprecated('Use calculateFinalValue instead')
+  int get finalValue => 0;
 }
 

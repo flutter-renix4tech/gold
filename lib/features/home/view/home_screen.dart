@@ -18,10 +18,12 @@ import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -129,6 +131,20 @@ class _HomeScreenState extends State<HomeScreen> {
       _provincesCubit.fetchProvinces(),
       _bannersCubit.fetchBanners(),
     ]);
+  }
+
+  /// Make a phone call
+  Future<void> _makePhoneCall(String phoneNumber) async {
+    try {
+      final uri = Uri.parse('tel:$phoneNumber');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      } else {
+        debugPrint('Could not launch phone call: $phoneNumber');
+      }
+    } catch (e) {
+      debugPrint('Error making phone call: $e');
+    }
   }
 
   void _showGovernorateDropdown(BuildContext context) {
@@ -306,6 +322,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Add other tabs content here if needed
                     ],
                   ),
+                ),
+              ),
+            ),
+
+            // Contact support label
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 0.h, horizontal: 16.w),
+              child: RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 12.sp,
+                    color: AppColors.whiteColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  children: [
+                    const TextSpan(text: "للتواصل والدعم اتصل على "),
+                    TextSpan(
+                      text: " 01145209670",
+                      style: AppTextStyles.dynamiccairoGoogleFont(
+                        fontSize: 12.sp,
+                        color: AppColors.goldYellow,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => _makePhoneCall("01145209670"),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -773,13 +817,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   _goldPricesCubit.refreshGoldPrices();
                 },
-                child:
-
-                    //  Image.asset("assets/images/icons/refresh.png")
-                    Icon(
-                  Icons.refresh,
-                  color: AppColors.goldYellow,
-                  size: 16.5.sp,
+                child: SizedBox(
+                  width: 22.w,
+                  height: 22.h,
+                  child: Image.asset(
+                    "assets/images/iconsrefresh.png",
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ],
@@ -1849,120 +1893,193 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildQuantityInputs() {
-    final inputWeights = ["1g", "2.5g", "5g", "10g"];
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Container(
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFF3F3F46).withOpacity(0.1),
-              Colors.black.withOpacity(0.1),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(24.r),
-          border: Border.all(
-            color: AppColors.goldYellow,
-            width: 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            ...inputWeights.map((weight) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: 14.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Text on the right
-                    Text(
-                      "${weight.replaceAll('g', '')} جرام",
-                      style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 11.sp,
-                        color: AppColors.whiteColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    // Input field on the left
-                    Container(
-                      width: 250.w,
-                      height: 21.h,
-                      decoration: BoxDecoration(
-                        // color: const Color(0xFF332B1B),
-                        borderRadius: BorderRadius.circular(5.r),
-                        border: Border.all(
-                          color: const Color(0xFF332B1B),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          // Value display
-                          Expanded(
-                            child: Text(
-                              "${_controller.barQuantities[weight]?.quantity ?? 0}",
-                              textAlign: TextAlign.center,
+    final karats = ["18", "21", "24"];
+    return BlocBuilder<GoldPricesCubit, GoldPricesState>(
+      bloc: _goldPricesCubit,
+      builder: (context, state) {
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Container(
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF3F3F46).withOpacity(0.1),
+                  Colors.black.withOpacity(0.1),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(24.r),
+              border: Border.all(
+                color: AppColors.goldYellow,
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ...karats.map((karat) {
+                  return StatefulBuilder(
+                    builder: (context, setState) {
+                      final quantity =
+                          _controller.karatQuantities[karat]?.quantity ?? 0;
+                      final textController =
+                          TextEditingController(text: quantity.toString());
+
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 14.h),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Text on the right
+                            Text(
+                              "عيار $karat",
                               style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 10.sp,
+                                fontSize: 11.sp,
                                 color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ),
-
-                          // Spinner icon on the left
-                          Padding(
-                            padding: EdgeInsets.only(left: 6.w),
-                            child: InkWell(
-                              onTap: () =>
-                                  _controller.updateBarQuantity(weight, 1),
-                              child: SizedBox(
-                                width: 12.w,
-                                height: 15.h,
-                                child: OverflowBox(
-                                  maxHeight: 15.h,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.keyboard_arrow_up,
-                                        color: AppColors.goldYellow,
-                                        size: 8.2.sp,
+                            SizedBox(width: 10.w),
+                            // Input field on the left
+                            Container(
+                              width: 250.w,
+                              height: 21.h,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5.r),
+                                border: Border.all(
+                                  color: const Color(0xFF332B1B),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  // TextField for direct input
+                                  Expanded(
+                                    child: TextField(
+                                      controller: textController,
+                                      textAlign: TextAlign.center,
+                                      keyboardType: TextInputType.number,
+                                      style:
+                                          AppTextStyles.dynamiccairoGoogleFont(
+                                        fontSize: 10.sp,
+                                        color: AppColors.whiteColor,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                      Transform.translate(
-                                        offset: Offset(0, -3.h),
-                                        child: InkWell(
-                                          onTap: () => _controller
-                                              .updateBarQuantity(weight, -1),
-                                          child: Icon(
-                                            Icons.keyboard_arrow_down,
-                                            color: AppColors.goldYellow,
-                                            size: 8.2.sp,
+                                      decoration: InputDecoration(
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        disabledBorder: InputBorder.none,
+                                        filled: false,
+                                        fillColor: Colors.transparent,
+                                        contentPadding: EdgeInsets.zero,
+                                        isDense: true,
+                                      ),
+                                      onChanged: (value) {
+                                        final intValue =
+                                            int.tryParse(value) ?? 0;
+                                        if (intValue >= 0) {
+                                          _controller.setKaratQuantity(
+                                              karat, intValue);
+                                          // Update controller text to reflect clamped value
+                                          if (textController.text !=
+                                              intValue.toString()) {
+                                            textController.text =
+                                                intValue.toString();
+                                            textController.selection =
+                                                TextSelection.fromPosition(
+                                              TextPosition(
+                                                  offset: textController
+                                                      .text.length),
+                                            );
+                                          }
+                                        }
+                                      },
+                                      onSubmitted: (value) {
+                                        final intValue =
+                                            int.tryParse(value) ?? 0;
+                                        _controller.setKaratQuantity(
+                                            karat, intValue.clamp(0, 99999));
+                                      },
+                                    ),
+                                  ),
+
+                                  // Spinner icon on the left
+                                  Padding(
+                                    padding: EdgeInsets.only(left: 6.w),
+                                    child: InkWell(
+                                      onTap: () {
+                                        _controller.updateKaratQuantity(
+                                            karat, 1);
+                                        setState(() {
+                                          textController.text = (_controller
+                                                      .karatQuantities[karat]
+                                                      ?.quantity ??
+                                                  0)
+                                              .toString();
+                                        });
+                                      },
+                                      child: SizedBox(
+                                        width: 12.w,
+                                        height: 15.h,
+                                        child: OverflowBox(
+                                          maxHeight: 15.h,
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.keyboard_arrow_up,
+                                                color: AppColors.goldYellow,
+                                                size: 8.2.sp,
+                                              ),
+                                              Transform.translate(
+                                                offset: Offset(0, -3.h),
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    _controller
+                                                        .updateKaratQuantity(
+                                                            karat, -1);
+                                                    setState(() {
+                                                      textController
+                                                          .text = (_controller
+                                                                  .karatQuantities[
+                                                                      karat]
+                                                                  ?.quantity ??
+                                                              0)
+                                                          .toString();
+                                                    });
+                                                  },
+                                                  child: Icon(
+                                                    Icons.keyboard_arrow_down,
+                                                    color: AppColors.goldYellow,
+                                                    size: 8.2.sp,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ],
-        ),
-      ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                }).toList(),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1993,7 +2110,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "عموله المحل عند البيع",
+                  "عموله المحل",
                   style: AppTextStyles.dynamiccairoGoogleFont(
                     fontSize: 10.sp,
                     color: AppColors.whiteColor,
@@ -2014,24 +2131,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: TextField(
                     controller: _commissionController,
                     textAlign: TextAlign.center,
-                    textAlignVertical: TextAlignVertical.center,
                     keyboardType: TextInputType.number,
                     style: AppTextStyles.dynamiccairoGoogleFont(
                       fontSize: 10.sp,
                       color: AppColors.whiteColor,
+                      fontWeight: FontWeight.w500,
                     ),
+                    cursorHeight: 12.sp,
+                    cursorColor: AppColors.goldYellow,
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                       disabledBorder: InputBorder.none,
-                      filled: true,
+                      filled: false,
                       fillColor: Colors.transparent,
+                      contentPadding: EdgeInsets.zero,
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 10.h,
-                      ),
                     ),
                   ),
                 ),
@@ -2077,55 +2193,79 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 1,
               ),
             ),
-            child: Column(
-              children: [
-                // قيمة السبائك
-                _buildSummaryRow("قيمه السبائك", _controller.totalBarsValue),
-                SizedBox(height: 10.h),
-                // عمولة المحل
-                _buildSummaryRow("عموله المحل", _controller.commissionValue),
-                SizedBox(height: 25.h),
-                // القيمة النهائية (highlighted with gradient)
-                Container(
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0xFF998151).withOpacity(0.3),
-                        const Color(0xFF332B1B).withOpacity(0.3),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(
-                      color: AppColors.goldYellow,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "القيمه النهائيه",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 10.sp,
-                          color: AppColors.whiteColor,
-                          fontWeight: FontWeight.w600,
+            child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
+              bloc: _goldPricesCubit,
+              builder: (context, goldState) {
+                GoldPricesData? goldPricesData;
+                if (goldState is GoldPricesSuccess) {
+                  goldPricesData = goldState.data;
+                }
+
+                final totalValue = goldPricesData != null
+                    ? _controller.calculateTotalValue(
+                        goldPricesData,
+                        _controller.isBuySelected,
+                      )
+                    : 0;
+                final finalValue = goldPricesData != null
+                    ? _controller.calculateFinalValue(
+                        goldPricesData,
+                        _controller.isBuySelected,
+                      )
+                    : 0;
+
+                return Column(
+                  children: [
+                    // قيمة السبائك
+                    _buildSummaryRow("قيمه السبائك", totalValue),
+                    SizedBox(height: 10.h),
+                    // عمولة المحل
+                    _buildSummaryRow(
+                        "عموله المحل", _controller.commissionValue),
+                    SizedBox(height: 25.h),
+                    // القيمة النهائية (highlighted with gradient)
+                    Container(
+                      padding: EdgeInsets.all(12.w),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFF998151).withOpacity(0.3),
+                            const Color(0xFF332B1B).withOpacity(0.3),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(
+                          color: AppColors.goldYellow,
+                          width: 1,
                         ),
                       ),
-                      Text(
-                        "${HomeUtils.formatNumber(_controller.finalValue)} ر.س",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 10.sp,
-                          color: AppColors.whiteColor,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "القيمه النهائيه",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 10.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            "${HomeUtils.formatNumber(finalValue)} ر.س",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 10.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
