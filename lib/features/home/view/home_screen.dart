@@ -1301,9 +1301,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           // Table rows
-                          ..._controller.goldBars.map((bar) {
-                            final isLast = _controller.goldBars.indexOf(bar) ==
-                                _controller.goldBars.length - 1;
+                          ..._controller.goldBars.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final bar = entry.value;
+                            final isLast =
+                                index == _controller.goldBars.length - 1;
 
                             // Calculate values: (24K price * weight) + (manufacturing cost per gram * weight)
                             // Get original String value from API - NO PARSING until calculation
@@ -1650,10 +1652,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           // Table rows
-                          ..._controller.goldCoins.map((coin) {
+                          ..._controller.goldCoins.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final coin = entry.value;
                             final isLast =
-                                _controller.goldCoins.indexOf(coin) ==
-                                    _controller.goldCoins.length - 1;
+                                index == _controller.goldCoins.length - 1;
 
                             // Calculate values: (21K price * weight) + (manufacturing cost per gram * weight)
                             // Get original String value from API - NO PARSING until calculation
