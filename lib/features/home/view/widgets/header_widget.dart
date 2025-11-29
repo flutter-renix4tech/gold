@@ -59,9 +59,9 @@ class HeaderWidget extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: [
             const Color.fromARGB(255, 241, 199, 116),
-
-            const Color(0xFF998151).withOpacity(0.0), 
+            const Color(0xFF998151).withOpacity(0.0),
           ],
+          stops: const [0.0, 0.99],
         ),
       ),
       child: SafeArea(
@@ -202,12 +202,17 @@ class HeaderWidget extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // Shop icon
-                                  Icon(
-                                    Icons.store_outlined,
-                                    color: AppColors.whiteColor,
-                                    size: 16.sp,
+                                  // Shop iconمم
+                                  Image.asset(
+                                    "assets/images/iconoirshop.png",
+                                    width: 16.w,
+                                    height: 16.h,
                                   ),
+                                  // Icon(
+                                  //   Icons.store_outlined,
+                                  //   color: AppColors.whiteColor,
+                                  //   size: 16.sp,
+                                  // ),
                                   SizedBox(width: 6.w),
                                   Text(
                                     selectedMainBranch,

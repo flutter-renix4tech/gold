@@ -42,6 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
   late final BannersCubit _bannersCubit;
   Timer? _autoRefreshTimer;
   DateTime? _lastUpdateTime;
+  late final ScrollController _verticalScrollController;
+  bool _showFooter = false;
+  final Map<String, TextEditingController> _karatControllers = {};
 
   final GlobalKey _governorateDropdownKey = GlobalKey();
   final GlobalKey _branchDropdownKey = GlobalKey();
@@ -54,8 +57,21 @@ class _HomeScreenState extends State<HomeScreen> {
     _scrollService = ScrollService(
       scrollController: ScrollController(),
     );
+    _verticalScrollController = ScrollController();
+    _verticalScrollController.addListener(_onVerticalScroll);
     _commissionController = TextEditingController();
     _commissionController.addListener(_onCommissionChanged);
+
+    // Initialize karat quantity controllers with empty text
+    final karats = ["18", "21", "24"];
+    for (final karat in karats) {
+      final quantity = _controller.karatQuantities[karat]?.quantity ?? 0;
+      final controller = TextEditingController(
+        text: quantity > 0 ? quantity.toString() : '',
+      );
+      _karatControllers[karat] = controller;
+    }
+
     _scrollService.startContinuousScroll();
     _controller.addListener(_onControllerChanged);
     _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
@@ -74,6 +90,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Start auto-refresh timer (check every minute)
     _startAutoRefreshTimer();
+  }
+
+  void _onVerticalScroll() {
+    if (!_verticalScrollController.hasClients) return;
+
+    final position = _verticalScrollController.position;
+    final maxScroll = position.maxScrollExtent;
+    final currentScroll = position.pixels;
+
+    // Show footer when user is near the bottom (within 100 pixels)
+    final shouldShow = currentScroll >= maxScroll - 100;
+
+    if (shouldShow != _showFooter) {
+      setState(() {
+        _showFooter = shouldShow;
+      });
+    }
   }
 
   void _startAutoRefreshTimer() {
@@ -96,9 +129,16 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _autoRefreshTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
+    _verticalScrollController.removeListener(_onVerticalScroll);
+    _verticalScrollController.dispose();
     _controller.dispose();
     _scrollService.dispose();
     _commissionController.dispose();
+    // Dispose karat controllers
+    for (final controller in _karatControllers.values) {
+      controller.dispose();
+    }
+    _karatControllers.clear();
     _goldPricesCubit.close();
     _latestPricesCubit.close();
     _provincesCubit.close();
@@ -108,6 +148,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onControllerChanged() {
     if (mounted) {
+      // Update karat controllers when values change
+      for (final entry in _karatControllers.entries) {
+        final karat = entry.key;
+        final controller = entry.value;
+        final quantity = _controller.karatQuantities[karat]?.quantity ?? 0;
+        final newText = quantity > 0 ? quantity.toString() : '';
+        if (controller.text != newText) {
+          controller.text = newText;
+        }
+      }
       setState(() {});
     }
   }
@@ -311,6 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: AppColors.goldYellow,
                 backgroundColor: AppColors.darkBackground,
                 child: SingleChildScrollView(
+                  controller: _verticalScrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     children: [
@@ -320,44 +371,46 @@ class _HomeScreenState extends State<HomeScreen> {
                               2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
                         ..._buildGoldBarsContent(),
                       // Add other tabs content here if needed
+
+                      // Contact support label
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 0.h, horizontal: 16.w),
+                        child: RichText(
+                          textAlign: TextAlign.center,
+                          text: TextSpan(
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            children: [
+                              const TextSpan(text: "للتواصل والدعم اتصل على "),
+                              TextSpan(
+                                text: " 01145209670",
+                                style: AppTextStyles.dynamiccairoGoogleFont(
+                                  fontSize: 12.sp,
+                                  color: AppColors.goldYellow,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => _makePhoneCall("01145209670"),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      // Footer with company logos - only show when scrolled to bottom
+                      if (_showFooter)
+                        FooterWidget(
+                          scrollController: _scrollService.scrollController,
+                          scrollService: _scrollService,
+                        ),
                     ],
                   ),
                 ),
               ),
-            ),
-
-            // Contact support label
-            Container(
-              padding: EdgeInsets.symmetric(vertical: 0.h, horizontal: 16.w),
-              child: RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(
-                  style: AppTextStyles.dynamiccairoGoogleFont(
-                    fontSize: 12.sp,
-                    color: AppColors.whiteColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  children: [
-                    const TextSpan(text: "للتواصل والدعم اتصل على "),
-                    TextSpan(
-                      text: " 01145209670",
-                      style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 12.sp,
-                        color: AppColors.goldYellow,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      recognizer: TapGestureRecognizer()
-                        ..onTap = () => _makePhoneCall("01145209670"),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Footer with company logos
-            FooterWidget(
-              scrollController: _scrollService.scrollController,
-              scrollService: _scrollService,
             ),
           ],
         ),
@@ -1923,159 +1976,166 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 ...karats.map((karat) {
-                  return StatefulBuilder(
-                    builder: (context, setState) {
-                      final quantity =
-                          _controller.karatQuantities[karat]?.quantity ?? 0;
-                      final textController =
-                          TextEditingController(text: quantity.toString());
+                  final textController = _karatControllers[karat]!;
 
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 14.h),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Text on the right
-                            Text(
-                              "عيار $karat",
-                              style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 11.sp,
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w600,
-                              ),
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 14.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Text on the right
+                        Text(
+                          "عيار $karat",
+                          style: AppTextStyles.dynamiccairoGoogleFont(
+                            fontSize: 11.sp,
+                            color: AppColors.whiteColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        // Input field on the left
+                        Container(
+                          width: 250.w,
+                          height: 21.h,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(5.r),
+                            border: Border.all(
+                              color: const Color(0xFF332B1B),
+                              width: 0.5,
                             ),
-                            SizedBox(width: 10.w),
-                            // Input field on the left
-                            Container(
-                              width: 250.w,
-                              height: 21.h,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5.r),
-                                border: Border.all(
-                                  color: const Color(0xFF332B1B),
-                                  width: 0.5,
+                          ),
+                          child: Row(
+                            children: [
+                              // TextField for direct input
+                              Expanded(
+                                child: TextField(
+                                  key: ValueKey('karat_$karat'),
+                                  controller: textController,
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
+                                    filled: false,
+                                    fillColor: Colors.transparent,
+                                    contentPadding: EdgeInsets.zero,
+                                    isDense: true,
+                                  ),
+                                  onChanged: (value) {
+                                    // Allow empty string for better UX
+                                    if (value.isEmpty) {
+                                      _controller.setKaratQuantity(karat, 0);
+                                      return;
+                                    }
+
+                                    // Accept unlimited numbers
+                                    final intValue = int.tryParse(value);
+                                    if (intValue != null && intValue >= 0) {
+                                      _controller.setKaratQuantity(
+                                          karat, intValue);
+                                    }
+                                  },
+                                  onSubmitted: (value) {
+                                    // Accept unlimited numbers without clamping
+                                    final intValue = int.tryParse(value) ?? 0;
+                                    _controller.setKaratQuantity(
+                                        karat, intValue);
+                                    // Update controller text if needed
+                                    if (intValue > 0 &&
+                                        textController.text !=
+                                            intValue.toString()) {
+                                      textController.text = intValue.toString();
+                                      textController.selection =
+                                          TextSelection.fromPosition(
+                                        TextPosition(
+                                            offset: textController.text.length),
+                                      );
+                                    } else if (intValue == 0 &&
+                                        textController.text.isNotEmpty) {
+                                      textController.text = '';
+                                    }
+                                  },
                                 ),
                               ),
-                              child: Row(
-                                children: [
-                                  // TextField for direct input
-                                  Expanded(
-                                    child: TextField(
-                                      controller: textController,
-                                      textAlign: TextAlign.center,
-                                      keyboardType: TextInputType.number,
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 10.sp,
-                                        color: AppColors.whiteColor,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      decoration: InputDecoration(
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                        disabledBorder: InputBorder.none,
-                                        filled: false,
-                                        fillColor: Colors.transparent,
-                                        contentPadding: EdgeInsets.zero,
-                                        isDense: true,
-                                      ),
-                                      onChanged: (value) {
-                                        final intValue =
-                                            int.tryParse(value) ?? 0;
-                                        if (intValue >= 0) {
-                                          _controller.setKaratQuantity(
-                                              karat, intValue);
-                                          // Update controller text to reflect clamped value
-                                          if (textController.text !=
-                                              intValue.toString()) {
-                                            textController.text =
-                                                intValue.toString();
-                                            textController.selection =
-                                                TextSelection.fromPosition(
-                                              TextPosition(
-                                                  offset: textController
-                                                      .text.length),
-                                            );
-                                          }
-                                        }
-                                      },
-                                      onSubmitted: (value) {
-                                        final intValue =
-                                            int.tryParse(value) ?? 0;
-                                        _controller.setKaratQuantity(
-                                            karat, intValue.clamp(0, 99999));
-                                      },
-                                    ),
-                                  ),
 
-                                  // Spinner icon on the left
-                                  Padding(
-                                    padding: EdgeInsets.only(left: 6.w),
-                                    child: InkWell(
-                                      onTap: () {
-                                        _controller.updateKaratQuantity(
-                                            karat, 1);
-                                        setState(() {
-                                          textController.text = (_controller
-                                                      .karatQuantities[karat]
-                                                      ?.quantity ??
-                                                  0)
-                                              .toString();
-                                        });
-                                      },
-                                      child: SizedBox(
-                                        width: 12.w,
-                                        height: 15.h,
-                                        child: OverflowBox(
-                                          maxHeight: 15.h,
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.keyboard_arrow_up,
+                              // Spinner icon on the left
+                              Padding(
+                                padding: EdgeInsets.only(left: 6.w),
+                                child: InkWell(
+                                  onTap: () {
+                                    _controller.updateKaratQuantity(karat, 1);
+                                    final quantity = _controller
+                                            .karatQuantities[karat]?.quantity ??
+                                        0;
+                                    textController.text =
+                                        quantity > 0 ? quantity.toString() : '';
+                                    textController.selection =
+                                        TextSelection.fromPosition(
+                                      TextPosition(
+                                          offset: textController.text.length),
+                                    );
+                                  },
+                                  child: SizedBox(
+                                    width: 12.w,
+                                    height: 15.h,
+                                    child: OverflowBox(
+                                      maxHeight: 15.h,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.keyboard_arrow_up,
+                                            color: AppColors.goldYellow,
+                                            size: 8.2.sp,
+                                          ),
+                                          Transform.translate(
+                                            offset: Offset(0, -3.h),
+                                            child: InkWell(
+                                              onTap: () {
+                                                _controller.updateKaratQuantity(
+                                                    karat, -1);
+                                                final quantity = _controller
+                                                        .karatQuantities[karat]
+                                                        ?.quantity ??
+                                                    0;
+                                                textController.text =
+                                                    quantity > 0
+                                                        ? quantity.toString()
+                                                        : '';
+                                                textController.selection =
+                                                    TextSelection.fromPosition(
+                                                  TextPosition(
+                                                      offset: textController
+                                                          .text.length),
+                                                );
+                                              },
+                                              child: Icon(
+                                                Icons.keyboard_arrow_down,
                                                 color: AppColors.goldYellow,
                                                 size: 8.2.sp,
                                               ),
-                                              Transform.translate(
-                                                offset: Offset(0, -3.h),
-                                                child: InkWell(
-                                                  onTap: () {
-                                                    _controller
-                                                        .updateKaratQuantity(
-                                                            karat, -1);
-                                                    setState(() {
-                                                      textController
-                                                          .text = (_controller
-                                                                  .karatQuantities[
-                                                                      karat]
-                                                                  ?.quantity ??
-                                                              0)
-                                                          .toString();
-                                                    });
-                                                  },
-                                                  child: Icon(
-                                                    Icons.keyboard_arrow_down,
-                                                    color: AppColors.goldYellow,
-                                                    size: 8.2.sp,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   );
                 }).toList(),
               ],

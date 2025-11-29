@@ -10,12 +10,13 @@ class BarQuantity {
 
   /// Update quantity with delta
   void updateQuantity(int delta) {
-    quantity = (quantity + delta).clamp(0, 99999);
+    final newQuantity = quantity + delta;
+    quantity = newQuantity >= 0 ? newQuantity : 0;
   }
 
-  /// Set quantity directly
+  /// Set quantity directly (unlimited)
   void setQuantity(int newQuantity) {
-    quantity = newQuantity.clamp(0, 99999);
+    quantity = newQuantity >= 0 ? newQuantity : 0;
   }
 
   /// Reset quantity to zero
