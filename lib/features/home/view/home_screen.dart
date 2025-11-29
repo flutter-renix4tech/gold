@@ -288,141 +288,79 @@ class _HomeScreenState extends State<HomeScreen> {
               topRight: Radius.circular(20.r),
             ),
           ),
-          padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Handle bar
               Container(
                 width: 40.w,
-                height: 4.h,
+                height: 2.h,
                 decoration: BoxDecoration(
-                  color: Colors.grey[600],
+                  color: AppColors.goldYellow,
                   borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
-              SizedBox(height: 20.h),
-              Text(
-                "اختر طريقة التواصل",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 16.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              // Phone call option
-              InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                  _makePhoneCall("+20 10 66622401");
-                },
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
-                  decoration: BoxDecoration(
-                    color: AppColors.goldYellow.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(
-                      color: AppColors.goldYellow,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
+              SizedBox(height: 16.h),
+              // Icons in a row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Phone call option
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                      _makePhoneCall("+201066622401");
+                    },
+                    child: Container(
+                      width: 70.w,
+                      height: 70.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.goldYellow.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.goldYellow,
+                          width: 2,
+                        ),
+                      ),
+                      child: Icon(
                         Icons.phone,
                         color: AppColors.goldYellow,
-                        size: 28.sp,
+                        size: 32.sp,
                       ),
-                      SizedBox(width: 12.w),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "اتصال",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 14.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            "+20 10 66622401",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 12.sp,
-                              color: AppColors.goldYellow,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              // WhatsApp Egypt
-              InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                  _openWhatsApp("+20 10 66622401");
-                },
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF25D366).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(
-                      color: const Color(0xFF25D366),
-                      width: 1,
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.all(8.w),
+                  // WhatsApp option
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                      _openWhatsApp("+201066622401");
+                    },
+                    child: Container(
+                      width: 70.w,
+                      height: 70.h,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF25D366).withOpacity(0.1),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF25D366),
+                          width: 2,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(16.w),
                         child: Image.asset(
                           AppImages.whatsappIcon,
-                          width: 32.w,
-                          height: 32.h,
+                          width: 38.w,
+                          height: 38.h,
                           fit: BoxFit.contain,
                         ),
                       ),
-                      SizedBox(width: 12.w),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "واتساب",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 14.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            "+20 10 66622401",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 12.sp,
-                              color: const Color(0xFF25D366),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
             ],
           ),
         );
