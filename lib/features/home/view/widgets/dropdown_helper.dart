@@ -23,94 +23,127 @@ class DropdownHelper {
 
     Navigator.of(context)
         .push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierColor: Colors.black.withOpacity(0.3),
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return GestureDetector(
-            onTap: onDismiss,
-            child: Container(
-              color: Colors.transparent,
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: offset.dy + size.height + 4,
-                    right: MediaQuery.of(context).size.width -
-                        offset.dx -
-                        size.width,
-                    width: size.width,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.darkCard,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: Colors.grey[700]!,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: items.map((item) {
-                            final isSelected = item == selectedItem;
-                            return InkWell(
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                onItemSelected(item);
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 8.h,
-                                ),
-                                color: isSelected
-                                    ? AppColors.darkInput
-                                    : Colors.transparent,
-                                child: Row(
+          PageRouteBuilder(
+            opaque: false,
+            barrierColor: Colors.black.withOpacity(0.3),
+            pageBuilder: (context, animation, secondaryAnimation) {
+              return GestureDetector(
+                onTap: onDismiss,
+                child: Container(
+                  color: Colors.transparent,
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: offset.dy + size.height + 4,
+                        right: MediaQuery.of(context).size.width -
+                            offset.dx -
+                            size.width,
+                        width: size.width,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFF3D2817), // dark brown
+                                  const Color(0xFF6B4E37), // golden-brown
+                                  const Color(0xFF6B4E37), // golden-brown
+                                ],
+                              ),
+                              border: Border.all(
+                                color: AppColors.goldYellow,
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(0.r),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: items.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final item = entry.value;
+                                final isSelected = item == selectedItem;
+                                final isLast = index == items.length - 1;
+
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (icon != null) ...[
-                                      Icon(
-                                        icon,
-                                        color: AppColors.whiteColor,
-                                        size: 16.sp,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                    ],
-                                    Expanded(
-                                      child: Text(
-                                        getDisplayText(item),
-                                        style: AppTextStyles
-                                            .dynamiccairoGoogleFont(
-                                          fontSize: 12.sp,
-                                          color: AppColors.whiteColor,
-                                          fontWeight: isSelected
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
+                                    InkWell(
+                                      onTap: () {
+                                        Navigator.of(context).pop();
+                                        onItemSelected(item);
+                                      },
+                                      borderRadius: BorderRadius.circular(0.r),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 10.h,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.location_on,
+                                              color: AppColors.whiteColor,
+                                              size: 9.sp,
+                                            ),
+                                            Expanded(
+                                              child: Text(
+                                                getDisplayText(item),
+                                                textAlign: TextAlign.center,
+                                                style: AppTextStyles
+                                                    .dynamiccairoGoogleFont(
+                                                  fontSize: 8.sp,
+                                                  color: AppColors.whiteColor,
+                                                  fontWeight: isSelected
+                                                      ? FontWeight.bold
+                                                      : FontWeight.normal,
+                                                ),
+                                              ),
+                                            ),
+                                            // Location pin icon on the right
+                                          ],
                                         ),
                                       ),
                                     ),
+                                    // Golden divider line (except for last item)
+                                    if (!isLast)
+                                      Container(
+                                        height: 1.h,
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: 8.w),
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.centerLeft,
+                                            end: Alignment.centerRight,
+                                            colors: [
+                                              Colors.transparent,
+                                              AppColors.goldYellow
+                                                  .withOpacity(0.6),
+                                              Colors.transparent,
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                   ],
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                                );
+                              }).toList(),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    ).then((_) => onDismiss());
+                ),
+              );
+            },
+          ),
+        )
+        .then((_) => onDismiss());
   }
 }
-
-
-
-
-

@@ -7,12 +7,14 @@ import 'package:aspire_tech/features/home/model/gold_prices_response.dart';
 import 'package:aspire_tech/features/home/model/manufacturing_costs.dart';
 import 'package:aspire_tech/features/home/service/scroll_service.dart';
 import 'package:aspire_tech/features/home/utils/home_utils.dart';
+import 'package:aspire_tech/features/home/view/widgets/branch_details_dialog.dart';
 import 'package:aspire_tech/features/home/view/widgets/dropdown_helper.dart';
 import 'package:aspire_tech/features/home/view/widgets/footer_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/header_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/navigation_tabs_widget.dart';
 import 'package:aspire_tech/features/home/model/branch.dart';
 import 'package:aspire_tech/features/home/model/province.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
@@ -35,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final GoldPricesCubit _goldPricesCubit;
   late final LatestPricesCubit _latestPricesCubit;
   late final ProvincesCubit _provincesCubit;
+  late final BannersCubit _bannersCubit;
   Timer? _autoRefreshTimer;
   DateTime? _lastUpdateTime;
 
@@ -56,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
     _latestPricesCubit = LatestPricesCubit()..fetchLatestPrices();
     _provincesCubit = ProvincesCubit()..fetchProvinces();
+    _bannersCubit = BannersCubit()..fetchBanners();
 
     // Listen to cubit state changes to update lastUpdateTime
     _goldPricesCubit.stream.listen((state) {
@@ -96,6 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _goldPricesCubit.close();
     _latestPricesCubit.close();
     _provincesCubit.close();
+    _bannersCubit.close();
     super.dispose();
   }
 
@@ -113,6 +118,17 @@ class _HomeScreenState extends State<HomeScreen> {
         _controller.setCommission(value);
       }
     }
+  }
+
+  /// Refresh all data when user pulls down
+  Future<void> _onRefresh() async {
+    // Fetch all data in parallel
+    await Future.wait([
+      _goldPricesCubit.fetchGoldPrices(),
+      _latestPricesCubit.fetchLatestPrices(),
+      _provincesCubit.fetchProvinces(),
+      _bannersCubit.fetchBanners(),
+    ]);
   }
 
   void _showGovernorateDropdown(BuildContext context) {
@@ -192,6 +208,8 @@ class _HomeScreenState extends State<HomeScreen> {
       onItemSelected: (branch) {
         _controller.updateMainBranch(branch);
         _controller.setMainBranchDropdownOpen(false);
+        // Show branch details dialog
+        BranchDetailsDialog.show(context, branch);
       },
       onDismiss: () {
         _controller.setMainBranchDropdownOpen(false);
@@ -206,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
         BlocProvider.value(value: _goldPricesCubit),
         BlocProvider.value(value: _latestPricesCubit),
         BlocProvider.value(value: _provincesCubit),
+        BlocProvider.value(value: _bannersCubit),
       ],
       child: Scaffold(
         backgroundColor: AppColors.darkBackground,
@@ -271,22 +290,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // Content based on selected tab
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    if (_controller.selectedTab == 0 ||
-                        _controller.selectedTab == 1 ||
-                        _controller.selectedTab ==
-                            2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
-                      ..._buildGoldBarsContent(),
-                    // Add other tabs content here if needed
-                  ],
+              child: RefreshIndicator(
+                onRefresh: _onRefresh,
+                color: AppColors.goldYellow,
+                backgroundColor: AppColors.darkBackground,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      if (_controller.selectedTab == 0 ||
+                          _controller.selectedTab == 1 ||
+                          _controller.selectedTab ==
+                              2) // Gold tab (0), Gold Bars tab (1), or Gold Coins tab (2)
+                        ..._buildGoldBarsContent(),
+                      // Add other tabs content here if needed
+                    ],
+                  ),
                 ),
               ),
             ),
 
             // Footer with company logos
-            FooterWidget(scrollController: _scrollService.scrollController),
+            FooterWidget(
+              scrollController: _scrollService.scrollController,
+              scrollService: _scrollService,
+            ),
           ],
         ),
       ),

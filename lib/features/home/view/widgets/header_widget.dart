@@ -36,7 +36,7 @@ class HeaderWidget extends StatelessWidget {
     required this.onBranchTap,
     required this.onMainBranchTap,
   });
-  
+
   /// Format date and time in Arabic format
   String _formatDateTime(DateTime dateTime) {
     final day = dateTime.day.toString().padLeft(2, '0');
@@ -46,7 +46,7 @@ class HeaderWidget extends StatelessWidget {
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final period = hour >= 12 ? 'م' : 'ص';
     final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-    
+
     return '$day/$month/$year $displayHour:$minute $period';
   }
 
@@ -59,7 +59,8 @@ class HeaderWidget extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: [
             const Color.fromARGB(255, 241, 199, 116),
-            const Color(0xFF998151).withOpacity(0.0), // Transparent at bottom
+
+            const Color(0xFF998151).withOpacity(0.0), 
           ],
         ),
       ),
@@ -73,7 +74,6 @@ class HeaderWidget extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Right side (in Arabic layout): App icon, name, and date
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,6 +241,3 @@ class HeaderWidget extends StatelessWidget {
     );
   }
 }
-
-
-
