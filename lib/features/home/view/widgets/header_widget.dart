@@ -58,16 +58,18 @@ class HeaderWidget extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color.fromARGB(255, 241, 199, 116),
-            const Color(0xFF998151).withOpacity(0.0),
+            const Color.fromARGB(255, 241, 199, 116), // ذهبي فاتح
+            const Color(0xFF998151), // ذهبي متوسط
+            const Color(0xFF998151).withOpacity(0.5), // ذهبي شفاف
+            const Color(0xFF998151).withOpacity(0.0), // شفاف تماماً
           ],
-          stops: const [0.0, 0.99],
+          stops: const [0.0, 0.3, 0.7, 1.0],
         ),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.only(left: 0.w, top: 40.h, right: 15.w),
+          padding: EdgeInsets.only(left: 0.w, top: 30.h, right: 15.w),
           child: Column(
             children: [
               // Main content row

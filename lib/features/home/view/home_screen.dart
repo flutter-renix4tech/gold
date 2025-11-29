@@ -384,35 +384,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Add other tabs content here if needed
 
                       // Contact support label
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 0.h, horizontal: 16.w),
-                        child: RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 12.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            children: [
-                              const TextSpan(text: "للتواصل والدعم اتصل على "),
-                              TextSpan(
-                                text: " 01145209670",
-                                // text: " زينب اباظة محمد عارف ",
-
-                                style: AppTextStyles.dynamiccairoGoogleFont(
-                                  fontSize: 12.sp,
-                                  color: AppColors.goldYellow,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () => _makePhoneCall("01145209670"),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
 
                       // Footer with company logos - only show when scrolled to bottom
                       if (_showFooter)
@@ -420,6 +391,36 @@ class _HomeScreenState extends State<HomeScreen> {
                           scrollController: _scrollService.scrollController,
                           scrollService: _scrollService,
                         ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 0.h, horizontal: 16.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "للتواصل والدعم اتصل على",
+                              style: AppTextStyles.dynamiccairoGoogleFont(
+                                fontSize: 12.sp,
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            InkWell(
+                              onTap: () => _makePhoneCall("01145209670"),
+                              child: Row(children: [
+                                Text(
+                                  "01145209670",
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 12.sp,
+                                    color: AppColors.goldYellow,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ]),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
