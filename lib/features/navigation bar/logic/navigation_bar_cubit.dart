@@ -3,6 +3,10 @@ import 'package:aspire_tech/core/utils/app_images/app_images.dart';
 import 'package:aspire_tech/core/utils/app_strings/app_strings.dart';
 
 import 'package:aspire_tech/features/home/view/home_screen.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -12,18 +16,34 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 part 'navigation_bar_state.dart';
 
 class NavigationBarCubit extends Cubit<NavigationBarState> {
-  NavigationBarCubit() : super(NavigationBarInitial());
+  late final GoldPricesCubit _goldPricesCubit;
+  late final LatestPricesCubit _latestPricesCubit;
+  late final ProvincesCubit _provincesCubit;
+  late final BannersCubit _bannersCubit;
+
+  NavigationBarCubit() : super(NavigationBarInitial()) {
+    _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
+    _latestPricesCubit = LatestPricesCubit()..fetchLatestPrices();
+    _provincesCubit = ProvincesCubit()..fetchProvinces();
+    _bannersCubit = BannersCubit()..fetchBanners();
+  }
 
   static NavigationBarCubit get(context) => BlocProvider.of(context);
 
   int currentIndex = 0;
-  List<Widget> screens = [
-    const HomeScreen(),
-     Container(),
-    Container(),
-     Container(),
-     Container(),
-  ];
+
+  List<Widget> get screens => [
+        HomeScreen(
+          goldPricesCubit: _goldPricesCubit,
+          latestPricesCubit: _latestPricesCubit,
+          provincesCubit: _provincesCubit,
+          bannersCubit: _bannersCubit,
+        ),
+        Container(),
+        Container(),
+        Container(),
+        Container(),
+      ];
 
   // List<Widget> screens = [
   //   const HomeScreen(),
@@ -36,6 +56,15 @@ class NavigationBarCubit extends Cubit<NavigationBarState> {
   void setCurrentIndex(int index) {
     currentIndex = index;
     emit(NavBarState());
+  }
+
+  @override
+  Future<void> close() {
+    _goldPricesCubit.close();
+    _latestPricesCubit.close();
+    _provincesCubit.close();
+    _bannersCubit.close();
+    return super.close();
   }
 
   List<BottomNavigationBarItem> bttomItems() {

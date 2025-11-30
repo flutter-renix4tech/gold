@@ -94,6 +94,7 @@ class FooterWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<BannersCubit, BannersState>(
+      buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         List<banner_model.Banner> banners = [];
 

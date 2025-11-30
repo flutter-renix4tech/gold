@@ -3,6 +3,10 @@ import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_functions/app_functions.dart';
 import 'package:aspire_tech/core/utils/app_images/app_images.dart';
 import 'package:aspire_tech/features/home/view/home_screen.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -20,9 +24,21 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _zoomAnimation;
   late Animation<double> _fadeAnimation;
 
+  // Cubits - created here and passed to HomeScreen
+  late final GoldPricesCubit _goldPricesCubit;
+  late final LatestPricesCubit _latestPricesCubit;
+  late final ProvincesCubit _provincesCubit;
+  late final BannersCubit _bannersCubit;
+
   @override
   void initState() {
     super.initState();
+
+    // Initialize cubits and start fetching data immediately
+    _goldPricesCubit = GoldPricesCubit()..fetchGoldPrices();
+    _latestPricesCubit = LatestPricesCubit()..fetchLatestPrices();
+    _provincesCubit = ProvincesCubit()..fetchProvinces();
+    _bannersCubit = BannersCubit()..fetchBanners();
 
     // Zoom animation controller - مدة أطول لتدرج أكثر سلاسة
     _zoomController = AnimationController(
@@ -67,7 +83,12 @@ class _SplashScreenState extends State<SplashScreen>
         if (mounted) {
           AppFunctions.navigateToAndRemoveRoutes(
             context: context,
-            navigatedScreen: const HomeScreen(),
+            navigatedScreen: HomeScreen(
+              goldPricesCubit: _goldPricesCubit,
+              latestPricesCubit: _latestPricesCubit,
+              provincesCubit: _provincesCubit,
+              bannersCubit: _bannersCubit,
+            ),
           );
         }
       },
@@ -78,6 +99,7 @@ class _SplashScreenState extends State<SplashScreen>
   void dispose() {
     _zoomController.dispose();
     _fadeController.dispose();
+    // Note: Cubits are not disposed here as they are passed to HomeScreen
     super.dispose();
   }
 
