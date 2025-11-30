@@ -52,6 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
       provincesCubit: widget.provincesCubit,
       bannersCubit: widget.bannersCubit,
     );
+
+    // جلب البانرات فوراً إذا لم تكن جاهزة
+    _ensureBannersLoaded();
+
     _screenController.initialize(
       onControllerChanged: () {
         if (mounted) {
@@ -73,6 +77,29 @@ class _HomeScreenState extends State<HomeScreen> {
       branchDropdownKey: _screenController.branchDropdownKey,
       mainBranchDropdownKey: _screenController.mainBranchDropdownKey,
     );
+  }
+
+  /// التأكد من جلب البانرات فوراً عند فتح الشاشة
+  void _ensureBannersLoaded() {
+    final state = widget.bannersCubit.state;
+    // جلب البانرات فوراً إذا لم تكن جاهزة أو في حالة خطأ
+    // هذا يضمن أن البانرات يتم جلبها مباشرة عند فتح الشاشة وعرضها في مكانها
+    if (state is BannersInitial || state is BannersError) {
+      widget.bannersCubit.fetchBanners();
+    }
+    // إذا كانت البانرات في حالة loading، ننتظر قليلاً ثم نتحقق مرة أخرى
+    // للتأكد من أنها لم تفشل في الجلب
+    else if (state is BannersLoading) {
+      // إذا استمرت حالة loading لأكثر من 3 ثوانٍ، قم بإعادة المحاولة
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) {
+          final currentState = widget.bannersCubit.state;
+          if (currentState is BannersLoading || currentState is BannersError) {
+            widget.bannersCubit.fetchBanners();
+          }
+        }
+      });
+    }
   }
 
   @override
@@ -192,15 +219,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (notification is ScrollStartNotification) {
                       _screenController.scrollService.stopContinuousScroll();
                     } else if (notification is ScrollEndNotification) {
-                      // Resume banner scrolling after scroll ends (only if footer is visible)
-                      if (_screenController.showFooter) {
-                        Future.delayed(const Duration(milliseconds: 300), () {
-                          if (mounted && _screenController.showFooter) {
-                            _screenController.scrollService
-                                .resumeContinuousScroll();
-                          }
-                        });
-                      }
+                      // Resume banner scrolling after scroll ends
+                      // البانرات الآن تظهر دائماً، لذا نستأنف التمرير بعد انتهاء التمرير العمودي
+                      Future.delayed(const Duration(milliseconds: 300), () {
+                        if (mounted) {
+                          _screenController.scrollService
+                              .resumeContinuousScroll();
+                        }
+                      });
                     }
                     return false;
                   },
@@ -216,15 +242,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             _screenController.homeController.selectedTab == 2)
                           ..._buildGoldBarsContent(),
 
-                        // Footer with company logos - only show when scrolled to bottom
-                        if (_screenController.showFooter)
-                          RepaintBoundary(
-                            child: FooterWidget(
-                              scrollController: _screenController
-                                  .scrollService.scrollController,
-                              scrollService: _screenController.scrollService,
-                            ),
+                        // Footer with company logos - always show when banners are loaded
+                        RepaintBoundary(
+                          child: FooterWidget(
+                            scrollController: _screenController
+                                .scrollService.scrollController,
+                            scrollService: _screenController.scrollService,
                           ),
+                        ),
 
                         // Contact support label - wrapped in RepaintBoundary
                         RepaintBoundary(
@@ -324,6 +349,7 @@ class _HomeScreenState extends State<HomeScreen> {
       RepaintBoundary(
         child: CommissionSectionWidget(
           commissionController: _screenController.commissionController,
+          homeController: _screenController.homeController,
         ),
       ),
 

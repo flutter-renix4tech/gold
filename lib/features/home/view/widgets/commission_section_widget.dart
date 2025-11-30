@@ -1,14 +1,17 @@
 import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
+import 'package:aspire_tech/features/home/controller/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CommissionSectionWidget extends StatelessWidget {
   final TextEditingController commissionController;
+  final HomeController homeController;
 
   const CommissionSectionWidget({
     super.key,
     required this.commissionController,
+    required this.homeController,
   });
 
   @override
@@ -35,17 +38,22 @@ class CommissionSectionWidget extends StatelessWidget {
                 width: 1,
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "عموله المحل",
-                  style: AppTextStyles.dynamiccairoGoogleFont(
-                    fontSize: 10.sp,
-                    color: AppColors.whiteColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            child: AnimatedBuilder(
+              animation: homeController,
+              builder: (context, _) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      homeController.isBuySelected
+                          ? "عموله المصنعية"
+                          : "عموله المحل",
+                      style: AppTextStyles.dynamiccairoGoogleFont(
+                        fontSize: 10.sp,
+                        color: AppColors.whiteColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                 SizedBox(height: 8.h),
                 Container(
                   height: 21.h,
@@ -76,10 +84,25 @@ class CommissionSectionWidget extends StatelessWidget {
                       fillColor: Colors.transparent,
                       contentPadding: EdgeInsets.zero,
                       isDense: true,
+                      suffix: homeController.isBuySelected
+                          ? null
+                          : Padding(
+                              padding: EdgeInsets.only(left: 4.w),
+                              child: Text(
+                                '%',
+                                style: AppTextStyles.dynamiccairoGoogleFont(
+                                  fontSize: 10.sp,
+                                  color: AppColors.whiteColor,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],

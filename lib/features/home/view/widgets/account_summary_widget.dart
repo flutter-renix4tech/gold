@@ -55,30 +55,43 @@ class AccountSummaryWidget extends StatelessWidget {
               child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
                 bloc: goldPricesCubit,
                 builder: (context, goldState) {
-                  GoldPricesData? goldPricesData;
-                  if (goldState is GoldPricesSuccess) {
-                    goldPricesData = goldState.data;
-                  }
+                  return AnimatedBuilder(
+                    animation: homeController,
+                    builder: (context, _) {
+                      GoldPricesData? goldPricesData;
+                      if (goldState is GoldPricesSuccess) {
+                        goldPricesData = goldState.data;
+                      }
 
-                  final totalValue = goldPricesData != null
-                      ? homeController.calculateTotalValue(
-                          goldPricesData,
-                          homeController.isBuySelected,
-                        )
-                      : 0;
-                  final finalValue = goldPricesData != null
-                      ? homeController.calculateFinalValue(
-                          goldPricesData,
-                          homeController.isBuySelected,
-                        )
-                      : 0;
+                      final totalValue = goldPricesData != null
+                          ? homeController.calculateTotalValue(
+                              goldPricesData,
+                              homeController.isBuySelected,
+                            )
+                          : 0;
+                      final finalValue = goldPricesData != null
+                          ? homeController.calculateFinalValue(
+                              goldPricesData,
+                              homeController.isBuySelected,
+                            )
+                          : 0;
 
-                  return Column(
+                      // حساب قيمة العمولة بناءً على نوع العملية
+                      final commissionLabel = homeController.isBuySelected
+                          ? "عموله المصنعية"
+                          : "عموله المحل";
+                      final commissionDisplayValue = homeController.isBuySelected
+                          ? homeController.commissionValue
+                          : homeController.getCalculatedCommissionValue(
+                              totalValue,
+                              homeController.isBuySelected,
+                            );
+
+                      return Column(
                     children: [
                       _buildSummaryRow("قيمه السبائك", totalValue),
                       SizedBox(height: 10.h),
-                      _buildSummaryRow(
-                          "عموله المحل", homeController.commissionValue),
+                      _buildSummaryRow(commissionLabel, commissionDisplayValue),
                       SizedBox(height: 25.h),
                       Container(
                         padding: EdgeInsets.all(12.w),
@@ -120,6 +133,8 @@ class AccountSummaryWidget extends StatelessWidget {
                         ),
                       ),
                     ],
+                      );
+                    },
                   );
                 },
               ),

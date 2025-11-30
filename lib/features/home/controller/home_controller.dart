@@ -31,7 +31,7 @@ class HomeController extends ChangeNotifier {
   // Location data
   LocationData _locationData = LocationData.defaultLocation();
   LocationData get locationData => _locationData;
-  
+
   void updateProvince(Province? province) {
     _locationData = _locationData.copyWith(province: province);
     // Reset branch when province changes
@@ -83,7 +83,8 @@ class HomeController extends ChangeNotifier {
     "24": BarQuantity(karat: "24"),
   };
 
-  Map<String, BarQuantity> get karatQuantities => Map.unmodifiable(_karatQuantities);
+  Map<String, BarQuantity> get karatQuantities =>
+      Map.unmodifiable(_karatQuantities);
 
   void updateKaratQuantity(String karat, int delta) {
     _karatQuantities[karat]?.updateQuantity(delta);
@@ -122,13 +123,11 @@ class HomeController extends ChangeNotifier {
   double ouncePrice = HomeDefaults.ouncePrice;
 
   // Data getters
-  List<GoldBar> get goldBars => HomeData.goldBars
-      .map((map) => GoldBar.fromMap(map))
-      .toList();
+  List<GoldBar> get goldBars =>
+      HomeData.goldBars.map((map) => GoldBar.fromMap(map)).toList();
 
-  List<GoldCoin> get goldCoins => HomeData.goldCoins
-      .map((map) => GoldCoin.fromMap(map))
-      .toList();
+  List<GoldCoin> get goldCoins =>
+      HomeData.goldCoins.map((map) => GoldCoin.fromMap(map)).toList();
 
   Map<String, GoldKarat> get goldKaratsData {
     return HomeData.goldKaratsData.map(
@@ -139,7 +138,7 @@ class HomeController extends ChangeNotifier {
   // Calculations
   // Note: These calculations now require GoldPricesData from the cubit
   // They will be calculated in the UI where we have access to the cubit state
-  
+
   int get commissionValue => _shopCommission.round();
 
   // Helper method to calculate total value (called from UI with GoldPricesData)
@@ -153,20 +152,20 @@ class HomeController extends ChangeNotifier {
       debugPrint('═══════════════════════════════════════════════════════');
       return 0;
     }
-    
+
     debugPrint('═══════════════════════════════════════════════════════');
     debugPrint('💰 حساب القيمة الإجمالية');
     debugPrint('   نوع العملية: ${isBuy ? "شراء" : "بيع"}');
     debugPrint('───────────────────────────────────────────────────────');
-    
+
     int total = 0;
     _karatQuantities.forEach((karat, karatQuantity) {
       if (karatQuantity.quantity > 0) {
         final quantity = karatQuantity.quantity;
-        
+
         debugPrint('📊 عيار $karat:');
         debugPrint('   الكمية: $quantity جرام');
-        
+
         if (isBuy) {
           // الشراء: ((سعر البيع - buy_sell_difference) × الكمية)
           final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
@@ -174,7 +173,7 @@ class HomeController extends ChangeNotifier {
           final buyPrice = sellPrice - buySellDifference;
           final itemTotal = ((buyPrice * quantity).round() as int);
           total += itemTotal;
-          
+
           debugPrint('   سعر البيع للجرام: $sellPrice');
           debugPrint('   فرق البيع/الشراء: $buySellDifference');
           debugPrint('   سعر الشراء للجرام: $buyPrice (بيع - فرق)');
@@ -184,18 +183,18 @@ class HomeController extends ChangeNotifier {
           final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
           final itemTotal = ((sellPrice * quantity).round() as int);
           total += itemTotal;
-          
+
           debugPrint('   سعر البيع للجرام: $sellPrice');
           debugPrint('   قيمة العيار: $itemTotal (سعر البيع × الكمية)');
         }
         debugPrint('');
       }
     });
-    
+
     debugPrint('───────────────────────────────────────────────────────');
     debugPrint('✅ القيمة الإجمالية: $total');
     debugPrint('═══════════════════════════════════════════════════════');
-    
+
     return total;
   }
 
@@ -206,21 +205,52 @@ class HomeController extends ChangeNotifier {
   ) {
     debugPrint('═══════════════════════════════════════════════════════');
     debugPrint('💎 حساب القيمة النهائية');
+    debugPrint('   نوع العملية: ${isBuy ? "شراء" : "بيع"}');
     debugPrint('═══════════════════════════════════════════════════════');
-    
+
     final total = calculateTotalValue(goldPricesData, isBuy);
-    final commission = commissionValue;
-    final finalValue = total + commission;
-    
-    debugPrint('───────────────────────────────────────────────────────');
-    debugPrint('📋 ملخص الحساب:');
-    debugPrint('   القيمة الإجمالية: $total');
-    debugPrint('   عمولة المحل: $commission');
-    debugPrint('   القيمة النهائية: $finalValue (إجمالي + عمولة)');
+    int finalValue;
+
+    if (isBuy) {
+      // الشراء: إضافة العمولة (المصنعية) للقيمة الكلية
+      final commission = commissionValue;
+      finalValue = total + commission;
+
+      debugPrint('───────────────────────────────────────────────────────');
+      debugPrint('📋 ملخص الحساب:');
+      debugPrint('   القيمة الإجمالية: $total');
+      debugPrint('   عمولة المصنعية: $commission');
+      debugPrint('   القيمة النهائية: $finalValue (إجمالي + عمولة)');
+    } else {
+      // البيع: العمولة نسبة مئوية ويتم طرحها من القيمة الكلية
+      final commissionPercent = _shopCommission; // النسبة المئوية
+      final commissionAmount = (total * commissionPercent / 100).round();
+      finalValue = total - commissionAmount;
+
+      debugPrint('───────────────────────────────────────────────────────');
+      debugPrint('📋 ملخص الحساب:');
+      debugPrint('   القيمة الإجمالية: $total');
+      debugPrint('   عمولة المحل: $commissionPercent%');
+      debugPrint('   قيمة العمولة: $commissionAmount');
+      debugPrint('   القيمة النهائية: $finalValue (إجمالي - عمولة)');
+    }
+
     debugPrint('═══════════════════════════════════════════════════════');
     debugPrint('');
-    
+
     return finalValue;
+  }
+
+  // Helper method to get calculated commission value based on buy/sell mode
+  int getCalculatedCommissionValue(int totalValue, bool isBuy) {
+    if (isBuy) {
+      // الشراء: العمولة قيمة ثابتة (المصنعية)
+      return commissionValue;
+    } else {
+      // البيع: العمولة نسبة مئوية
+      final commissionAmount = (totalValue * _shopCommission / 100).round();
+      return commissionAmount;
+    }
   }
 
   // Keep old methods for backward compatibility (will be removed later)
@@ -230,4 +260,3 @@ class HomeController extends ChangeNotifier {
   @Deprecated('Use calculateFinalValue instead')
   int get finalValue => 0;
 }
-

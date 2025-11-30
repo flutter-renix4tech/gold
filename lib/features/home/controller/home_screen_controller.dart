@@ -52,7 +52,7 @@ class HomeScreenController {
       scrollController: ScrollController(),
     );
     verticalScrollController = ScrollController();
-    commissionController = TextEditingController();
+    commissionController = TextEditingController(text: '');
 
     // Initialize karat quantity controllers
     final karats = ["14", "18", "21", "24"];
