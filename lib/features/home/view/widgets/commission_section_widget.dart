@@ -46,7 +46,7 @@ class CommissionSectionWidget extends StatelessWidget {
                   children: [
                     Text(
                       homeController.isBuySelected
-                          ? "عموله المصنعية"
+                          ? "المصنعية"
                           : "عموله المحل",
                       style: AppTextStyles.dynamiccairoGoogleFont(
                         fontSize: 10.sp,

@@ -53,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
       bannersCubit: widget.bannersCubit,
     );
 
-    // جلب البانرات فوراً إذا لم تكن جاهزة
     _ensureBannersLoaded();
 
     _screenController.initialize(
@@ -79,18 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// التأكد من جلب البانرات فوراً عند فتح الشاشة
   void _ensureBannersLoaded() {
     final state = widget.bannersCubit.state;
-    // جلب البانرات فوراً إذا لم تكن جاهزة أو في حالة خطأ
-    // هذا يضمن أن البانرات يتم جلبها مباشرة عند فتح الشاشة وعرضها في مكانها
     if (state is BannersInitial || state is BannersError) {
       widget.bannersCubit.fetchBanners();
-    }
-    // إذا كانت البانرات في حالة loading، ننتظر قليلاً ثم نتحقق مرة أخرى
-    // للتأكد من أنها لم تفشل في الجلب
-    else if (state is BannersLoading) {
-      // إذا استمرت حالة loading لأكثر من 3 ثوانٍ، قم بإعادة المحاولة
+    } else if (state is BannersLoading) {
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           final currentState = widget.bannersCubit.state;
@@ -105,8 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _screenController.dispose();
-    // Note: Cubits are not disposed here as they are managed externally
-    // (either by NavigationBarCubit or SplashScreen)
     super.dispose();
   }
 
@@ -123,12 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: AppColors.darkBackground,
         body: Column(
           children: [
-            // Header Section - wrapped in RepaintBoundary for performance
             RepaintBoundary(
               child: BlocBuilder<GoldPricesCubit, GoldPricesState>(
                 bloc: _screenController.goldPricesCubit,
                 buildWhen: (previous, current) {
-                  // Only rebuild if state type changed or lastUpdateTime changed
                   if (previous.runtimeType != current.runtimeType) return true;
                   if (previous is GoldPricesSuccess &&
                       current is GoldPricesSuccess) {
@@ -197,8 +185,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-
-            // Navigation Tabs - wrapped in RepaintBoundary
             RepaintBoundary(
               child: NavigationTabsWidget(
                 selectedTab: _screenController.homeController.selectedTab,
@@ -206,8 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     _screenController.homeController.setSelectedTab(index),
               ),
             ),
-
-            // Content based on selected tab
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => _screenController.refreshAll(),
@@ -215,12 +199,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: AppColors.darkBackground,
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (notification) {
-                    // Handle scroll events more efficiently
                     if (notification is ScrollStartNotification) {
                       _screenController.scrollService.stopContinuousScroll();
                     } else if (notification is ScrollEndNotification) {
-                      // Resume banner scrolling after scroll ends
-                      // البانرات الآن تظهر دائماً، لذا نستأنف التمرير بعد انتهاء التمرير العمودي
                       Future.delayed(const Duration(milliseconds: 300), () {
                         if (mounted) {
                           _screenController.scrollService
@@ -234,15 +215,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     controller: _screenController.verticalScrollController,
                     physics: const BouncingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
-                    ), // Smoother scroll physics
+                    ),
                     child: Column(
                       children: [
                         if (_screenController.homeController.selectedTab == 0 ||
                             _screenController.homeController.selectedTab == 1 ||
                             _screenController.homeController.selectedTab == 2)
                           ..._buildGoldBarsContent(),
-
-                        // Footer with company logos - always show when banners are loaded
                         RepaintBoundary(
                           child: FooterWidget(
                             scrollController: _screenController
@@ -250,8 +229,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             scrollService: _screenController.scrollService,
                           ),
                         ),
-
-                        // Contact support label - wrapped in RepaintBoundary
                         RepaintBoundary(
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -304,37 +281,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _buildGoldBarsContent() {
     return [
-      // Gold bars price table - already has RepaintBoundary
-      if (_screenController.homeController.selectedTab == 0) // Gold tab
+      if (_screenController.homeController.selectedTab == 0)
         GoldTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           latestPricesCubit: _screenController.latestPricesCubit,
         )
-      else if (_screenController.homeController.selectedTab ==
-          1) // Gold Bars tab
+      else if (_screenController.homeController.selectedTab == 1)
         GoldBarsTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           homeController: _screenController.homeController,
         )
-      else if (_screenController.homeController.selectedTab ==
-          2) // Gold Coins tab
+      else if (_screenController.homeController.selectedTab == 2)
         GoldCoinsTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           homeController: _screenController.homeController,
         ),
-
       SizedBox(height: 16.h),
-
-      // Buy/Sell Buttons - wrapped in RepaintBoundary
       RepaintBoundary(
         child: BuySellButtonsWidget(
           homeController: _screenController.homeController,
         ),
       ),
-
       SizedBox(height: 16.h),
-
-      // Quantity input fields - wrapped in RepaintBoundary
       RepaintBoundary(
         child: QuantityInputsWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
@@ -342,25 +310,18 @@ class _HomeScreenState extends State<HomeScreen> {
           karatControllers: _screenController.karatControllers,
         ),
       ),
-
       SizedBox(height: 16.h),
-
-      // Commission section - wrapped in RepaintBoundary
       RepaintBoundary(
         child: CommissionSectionWidget(
           commissionController: _screenController.commissionController,
           homeController: _screenController.homeController,
         ),
       ),
-
       SizedBox(height: 16.h),
-
-      // Account summary - already has RepaintBoundary
       AccountSummaryWidget(
         goldPricesCubit: _screenController.goldPricesCubit,
         homeController: _screenController.homeController,
       ),
-
       SizedBox(height: 16.h),
     ];
   }

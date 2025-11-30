@@ -8,9 +8,7 @@ import 'package:aspire_tech/features/home/model/location_data.dart';
 import 'package:aspire_tech/features/home/model/province.dart';
 import 'package:flutter/material.dart';
 
-/// Controller for managing home screen state and business logic
 class HomeController extends ChangeNotifier {
-  // Tab selection
   int _selectedTab = HomeDefaults.defaultSelectedTab;
   int get selectedTab => _selectedTab;
   void setSelectedTab(int tab) {
@@ -34,7 +32,6 @@ class HomeController extends ChangeNotifier {
 
   void updateProvince(Province? province) {
     _locationData = _locationData.copyWith(province: province);
-    // Reset branch when province changes
     if (province != _locationData.province) {
       _locationData = _locationData.copyWith(branch: null);
     }
@@ -51,7 +48,6 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Dropdown states
   bool _isGovernorateDropdownOpen = false;
   bool _isBranchDropdownOpen = false;
   bool _isMainBranchDropdownOpen = false;
@@ -75,7 +71,6 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Karat quantities
   final Map<String, BarQuantity> _karatQuantities = {
     "14": BarQuantity(karat: "14"),
     "18": BarQuantity(karat: "18"),
@@ -96,7 +91,6 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Keep old method for backward compatibility (will be removed later)
   @Deprecated('Use karatQuantities instead')
   Map<String, BarQuantity> get barQuantities => _karatQuantities;
 
@@ -105,7 +99,6 @@ class HomeController extends ChangeNotifier {
     updateKaratQuantity(karat, delta);
   }
 
-  // Commission
   double _shopCommission = 0.0;
   double get shopCommission => _shopCommission;
   void setCommission(double commission) {
@@ -115,14 +108,12 @@ class HomeController extends ChangeNotifier {
     }
   }
 
-  // Price data
   String priceGap = HomeDefaults.priceGap;
   String lastUpdate = HomeDefaults.lastUpdate;
   int goldPoundPrice = HomeDefaults.goldPoundPrice;
   double dollarSaga = HomeDefaults.dollarSaga;
   double ouncePrice = HomeDefaults.ouncePrice;
 
-  // Data getters
   List<GoldBar> get goldBars =>
       HomeData.goldBars.map((map) => GoldBar.fromMap(map)).toList();
 
@@ -135,13 +126,8 @@ class HomeController extends ChangeNotifier {
     );
   }
 
-  // Calculations
-  // Note: These calculations now require GoldPricesData from the cubit
-  // They will be calculated in the UI where we have access to the cubit state
-
   int get commissionValue => _shopCommission.round();
 
-  // Helper method to calculate total value (called from UI with GoldPricesData)
   int calculateTotalValue(
     dynamic goldPricesData,
     bool isBuy,
@@ -167,7 +153,6 @@ class HomeController extends ChangeNotifier {
         debugPrint('   الكمية: $quantity جرام');
 
         if (isBuy) {
-          // الشراء: ((سعر البيع - buy_sell_difference) × الكمية)
           final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
           final buySellDifference = goldPricesData.getBuySellDifference(karat);
           final buyPrice = sellPrice - buySellDifference;
@@ -179,7 +164,6 @@ class HomeController extends ChangeNotifier {
           debugPrint('   سعر الشراء للجرام: $buyPrice (بيع - فرق)');
           debugPrint('   قيمة العيار: $itemTotal (سعر الشراء × الكمية)');
         } else {
-          // البيع: (سعر البيع × الكمية)
           final sellPrice = goldPricesData.getSellPrice(karat) ?? 0.0;
           final itemTotal = ((sellPrice * quantity).round() as int);
           total += itemTotal;
@@ -198,7 +182,6 @@ class HomeController extends ChangeNotifier {
     return total;
   }
 
-  // Helper method to calculate final value (called from UI with GoldPricesData)
   int calculateFinalValue(
     dynamic goldPricesData,
     bool isBuy,
@@ -212,18 +195,16 @@ class HomeController extends ChangeNotifier {
     int finalValue;
 
     if (isBuy) {
-      // الشراء: إضافة العمولة (المصنعية) للقيمة الكلية
       final commission = commissionValue;
       finalValue = total + commission;
 
       debugPrint('───────────────────────────────────────────────────────');
       debugPrint('📋 ملخص الحساب:');
       debugPrint('   القيمة الإجمالية: $total');
-      debugPrint('   عمولة المصنعية: $commission');
+      debugPrint('   المصنعية: $commission');
       debugPrint('   القيمة النهائية: $finalValue (إجمالي + عمولة)');
     } else {
-      // البيع: العمولة نسبة مئوية ويتم طرحها من القيمة الكلية
-      final commissionPercent = _shopCommission; // النسبة المئوية
+      final commissionPercent = _shopCommission;
       final commissionAmount = (total * commissionPercent / 100).round();
       finalValue = total - commissionAmount;
 
@@ -241,19 +222,15 @@ class HomeController extends ChangeNotifier {
     return finalValue;
   }
 
-  // Helper method to get calculated commission value based on buy/sell mode
   int getCalculatedCommissionValue(int totalValue, bool isBuy) {
     if (isBuy) {
-      // الشراء: العمولة قيمة ثابتة (المصنعية)
       return commissionValue;
     } else {
-      // البيع: العمولة نسبة مئوية
       final commissionAmount = (totalValue * _shopCommission / 100).round();
       return commissionAmount;
     }
   }
 
-  // Keep old methods for backward compatibility (will be removed later)
   @Deprecated('Use calculateTotalValue instead')
   int get totalBarsValue => 0;
 

@@ -76,9 +76,8 @@ class AccountSummaryWidget extends StatelessWidget {
                             )
                           : 0;
 
-                      // حساب قيمة العمولة بناءً على نوع العملية
                       final commissionLabel = homeController.isBuySelected
-                          ? "عموله المصنعية"
+                          ? "المصنعية"
                           : "عموله المحل";
                       final commissionDisplayValue = homeController.isBuySelected
                           ? homeController.commissionValue
