@@ -65,7 +65,10 @@ class DropdownHandlers {
       selectedItem: homeController.locationData.branch,
       getDisplayText: (branch) => branch.name,
       onItemSelected: (branch) {
-        homeController.updateBranch(branch);
+        // إعادة تعيين branch إلى null لإظهار hint "الفرع" مرة أخرى
+        homeController.updateBranch(null);
+        // تحديث mainBranch إلى الفرع المختار ليظهر في مكان "الفرع الرئيسي"
+        homeController.updateMainBranch(branch);
         homeController.setBranchDropdownOpen(false);
       },
       onDismiss: () {

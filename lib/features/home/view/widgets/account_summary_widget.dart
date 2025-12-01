@@ -79,59 +79,61 @@ class AccountSummaryWidget extends StatelessWidget {
                       final commissionLabel = homeController.isBuySelected
                           ? "المصنعية"
                           : "عموله المحل";
-                      final commissionDisplayValue = homeController.isBuySelected
-                          ? homeController.commissionValue
-                          : homeController.getCalculatedCommissionValue(
-                              totalValue,
-                              homeController.isBuySelected,
-                            );
+                      final commissionDisplayValue =
+                          homeController.isBuySelected
+                              ? homeController.commissionValue
+                              : homeController.getCalculatedCommissionValue(
+                                  totalValue,
+                                  homeController.isBuySelected,
+                                );
 
                       return Column(
-                    children: [
-                      _buildSummaryRow("قيمه السبائك", totalValue),
-                      SizedBox(height: 10.h),
-                      _buildSummaryRow(commissionLabel, commissionDisplayValue),
-                      SizedBox(height: 25.h),
-                      Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              const Color(0xFF998151).withOpacity(0.3),
-                              const Color(0xFF332B1B).withOpacity(0.3),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: AppColors.goldYellow,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "القيمه النهائيه",
-                              style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 10.sp,
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w600,
+                        children: [
+                          _buildSummaryRow("القيمة", totalValue),
+                          SizedBox(height: 10.h),
+                          _buildSummaryRow(
+                              commissionLabel, commissionDisplayValue),
+                          SizedBox(height: 25.h),
+                          Container(
+                            padding: EdgeInsets.all(12.w),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0xFF998151).withOpacity(0.3),
+                                  const Color(0xFF332B1B).withOpacity(0.3),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: AppColors.goldYellow,
+                                width: 1,
                               ),
                             ),
-                            Text(
-                              "${HomeUtils.formatNumber(finalValue)} ج.م",
-                              style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 10.sp,
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "القيمه النهائيه",
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  "${HomeUtils.formatNumber(finalValue)} ج.م",
+                                  style: AppTextStyles.dynamiccairoGoogleFont(
+                                    fontSize: 10.sp,
+                                    color: AppColors.whiteColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        ],
                       );
                     },
                   );
@@ -179,4 +181,3 @@ class AccountSummaryWidget extends StatelessWidget {
     );
   }
 }
-

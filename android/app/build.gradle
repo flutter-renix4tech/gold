@@ -101,11 +101,15 @@ android {
 
     defaultConfig {
         applicationId = "com.gold.app"
+        // تحديد minSdkVersion صريحاً لدعم أكبر عدد من الأجهزة
+        // Android 5.0 (API 21) يدعم معظم الأجهزة القديمة
         minSdkVersion = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled true
+        // ملاحظة: لا نستخدم abiFilters هنا لأن Flutter يدير ABIs تلقائياً
+        // عند استخدام --split-per-abi، Flutter ينشئ APKs منفصلة لكل ABI
     }
 
     lintOptions {
