@@ -8,7 +8,8 @@ class FirebaseApi {
 
   // late final fcmToken;
   Future<void> initNotification() async {
-    await _firebaseMessaging.requestPermission();
+    // تم إزالة طلب إذن الإشعارات
+    // await _firebaseMessaging.requestPermission();
 
     await _firebaseMessaging.setForegroundNotificationPresentationOptions(
       alert: true,

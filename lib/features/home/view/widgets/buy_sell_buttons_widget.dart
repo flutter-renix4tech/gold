@@ -21,7 +21,7 @@ class BuySellButtonsWidget extends StatelessWidget {
           // Sell Button
           Expanded(
             child: InkWell(
-              onTap: () => homeController.toggleBuySell(),
+              onTap: () => homeController.setBuySell(false),
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 10.h),
                 decoration: BoxDecoration(
@@ -35,7 +35,8 @@ class BuySellButtonsWidget extends StatelessWidget {
                             const Color(0xFF332B1B),
                           ],
                         ),
-                  color: homeController.isBuySelected ? Colors.transparent : null,
+                  color:
+                      homeController.isBuySelected ? Colors.transparent : null,
                   borderRadius: BorderRadius.circular(10.r),
                   border: homeController.isBuySelected
                       ? Border.all(
@@ -61,7 +62,7 @@ class BuySellButtonsWidget extends StatelessWidget {
           // Buy Button
           Expanded(
             child: InkWell(
-              onTap: () => homeController.toggleBuySell(),
+              onTap: () => homeController.setBuySell(true),
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 10.h),
                 decoration: BoxDecoration(
@@ -75,7 +76,8 @@ class BuySellButtonsWidget extends StatelessWidget {
                           ],
                         )
                       : null,
-                  color: homeController.isBuySelected ? null : Colors.transparent,
+                  color:
+                      homeController.isBuySelected ? null : Colors.transparent,
                   borderRadius: BorderRadius.circular(10.r),
                   border: homeController.isBuySelected
                       ? null
@@ -102,4 +104,3 @@ class BuySellButtonsWidget extends StatelessWidget {
     );
   }
 }
-

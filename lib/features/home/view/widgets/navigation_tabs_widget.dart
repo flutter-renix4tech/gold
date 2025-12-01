@@ -3,7 +3,6 @@ import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Navigation tabs widget for switching between Gold, Gold Bars, and Gold Coins
 class NavigationTabsWidget extends StatelessWidget {
   final int selectedTab;
   final ValueChanged<int> onTabChanged;
@@ -16,28 +15,43 @@ class NavigationTabsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        if (details.primaryVelocity != null) {
+          if (details.primaryVelocity! > 0) {
+            if (selectedTab > 0) {
+              onTabChanged(selectedTab - 1);
+            }
+          } else if (details.primaryVelocity! < 0) {
+            if (selectedTab < 2) {
+              onTabChanged(selectedTab + 1);
+            }
+          }
+        }
+      },
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: AppColors.goldYellow,
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(50.r),
-        ),
-        padding: EdgeInsets.all(1.w), // Border width
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.transparent,
+            border: Border.all(
+              color: AppColors.goldYellow,
+              width: 1,
+            ),
             borderRadius: BorderRadius.circular(50.r),
           ),
-          child: Row(
-            children: [
-              _buildTab("ذهب", 0),
-              _buildTab("سبائك", 1),
-              _buildTab("العملات الذهبية", 2),
-            ],
+          padding: EdgeInsets.all(1.w),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(50.r),
+            ),
+            child: Row(
+              children: [
+                _buildTab("ذهب", 0),
+                _buildTab("سبائك", 1),
+                _buildTab("العملات الذهبية", 2),
+              ],
+            ),
           ),
         ),
       ),
@@ -84,16 +98,3 @@ class NavigationTabsWidget extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

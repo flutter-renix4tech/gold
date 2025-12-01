@@ -109,8 +109,9 @@ class _HeaderWidgetState extends State<HeaderWidget>
                             Row(
                               children: [
                                 Image.asset(
-                                  AppImages.splashImage,
-                                  width: 24.w,
+                                  "assets/images/logowithout.png",
+                                  // AppImages.splashImage,
+                                  width: 30.w,
                                   height: 24.h,
                                 ),
                                 SizedBox(width: 4.w),
@@ -257,14 +258,6 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                             overflow: TextOverflow.ellipsis,
                                             maxLines: 1,
                                           ),
-                                        ),
-                                        SizedBox(width: 2.w),
-                                        Icon(
-                                          widget.isMainBranchDropdownOpen
-                                              ? Icons.keyboard_arrow_up
-                                              : Icons.keyboard_arrow_down,
-                                          color: AppColors.whiteColor,
-                                          size: 16.sp,
                                         ),
                                       ],
                                     ),

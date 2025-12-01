@@ -40,15 +40,15 @@ class _SplashScreenState extends State<SplashScreen>
     _provincesCubit = ProvincesCubit()..fetchProvinces();
     _bannersCubit = BannersCubit()..fetchBanners();
 
-    // Zoom animation controller - مدة أطول لتدرج أكثر سلاسة
+    // Zoom animation controller - مدة أقصر للأداء الأسرع
     _zoomController = AnimationController(
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
 
     // Fade animation controller - مزامنة مع Zoom
     _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
 
@@ -68,31 +68,29 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Start animations بشكل متزامن
-    _zoomController.forward();
-    _fadeController.forward();
-
     // Navigate after animations complete
     goto();
   }
 
   goto() async {
-    Future.delayed(
-      const Duration(seconds: 3),
-      () {
-        if (mounted) {
-          AppFunctions.navigateToAndRemoveRoutes(
-            context: context,
-            navigatedScreen: HomeScreen(
-              goldPricesCubit: _goldPricesCubit,
-              latestPricesCubit: _latestPricesCubit,
-              provincesCubit: _provincesCubit,
-              bannersCubit: _bannersCubit,
-            ),
-          );
-        }
-      },
-    );
+    // الانتقال بعد انتهاء الأنيميشن مباشرة (أسرع)
+    await Future.wait([
+      _zoomController.forward(),
+      _fadeController.forward(),
+    ]);
+    
+    // الانتقال فوراً بعد الأنيميشن بدون تأخير إضافي
+    if (mounted) {
+      AppFunctions.navigateToAndRemoveRoutes(
+        context: context,
+        navigatedScreen: HomeScreen(
+          goldPricesCubit: _goldPricesCubit,
+          latestPricesCubit: _latestPricesCubit,
+          provincesCubit: _provincesCubit,
+          bannersCubit: _bannersCubit,
+        ),
+      );
+    }
   }
 
   @override

@@ -12,6 +12,7 @@ class HomeScreenController {
   late final HomeController homeController;
   late final ScrollService scrollService;
   late final ScrollController verticalScrollController;
+  late final PageController pageController;
   late final TextEditingController commissionController;
   final Map<String, TextEditingController> karatControllers = {};
 
@@ -26,6 +27,7 @@ class HomeScreenController {
 
   DateTime? lastUpdateTime;
   bool showFooter = false;
+  bool _isUpdatingPage = false;
 
   final GlobalKey governorateDropdownKey = GlobalKey();
   final GlobalKey branchDropdownKey = GlobalKey();
@@ -45,6 +47,7 @@ class HomeScreenController {
       scrollController: ScrollController(),
     );
     verticalScrollController = ScrollController();
+    pageController = PageController(initialPage: homeController.selectedTab);
     commissionController = TextEditingController(text: '');
 
     final karats = ["14", "18", "21", "24"];
@@ -72,6 +75,18 @@ class HomeScreenController {
 
     scrollService.startContinuousScroll();
     homeController.addListener(() {
+      if (!_isUpdatingPage && 
+          pageController.hasClients && 
+          pageController.page?.round() != homeController.selectedTab) {
+        _isUpdatingPage = true;
+        pageController.animateToPage(
+          homeController.selectedTab,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+        ).then((_) {
+          _isUpdatingPage = false;
+        });
+      }
       onControllerChanged();
     });
     verticalScrollController.addListener(() {
@@ -168,6 +183,7 @@ class HomeScreenController {
     homeController.removeListener(() {});
     verticalScrollController.removeListener(() {});
     verticalScrollController.dispose();
+    pageController.dispose();
     homeController.dispose();
     scrollService.dispose();
     commissionController.dispose();

@@ -2,6 +2,7 @@ import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_screen_controller.dart';
 import 'package:aspire_tech/features/home/view/widgets/account_summary_widget.dart';
+import 'package:aspire_tech/features/home/view/widgets/branch_details_dialog.dart';
 import 'package:aspire_tech/features/home/view/widgets/buy_sell_buttons_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/commission_section_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/contact_options_widget.dart';
@@ -172,13 +173,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                     onMainBranchTap: () {
-                      if (_screenController
-                          .homeController.isMainBranchDropdownOpen) {
-                        Navigator.of(context).pop();
-                        _screenController.homeController
-                            .setMainBranchDropdownOpen(false);
-                      } else {
-                        _dropdownHandlers.showMainBranchDropdown(context);
+                      // عرض تفاصيل الفرع مباشرة بدلاً من dropdown
+                      final mainBranch = _screenController
+                          .homeController.locationData.mainBranch;
+                      if (mainBranch != null) {
+                        BranchDetailsDialog.show(context, mainBranch);
                       }
                     },
                   );
@@ -193,84 +192,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Expanded(
-              child: RefreshIndicator(
-                onRefresh: () => _screenController.refreshAll(),
-                color: AppColors.goldYellow,
-                backgroundColor: AppColors.darkBackground,
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification is ScrollStartNotification) {
-                      _screenController.scrollService.stopContinuousScroll();
-                    } else if (notification is ScrollEndNotification) {
-                      Future.delayed(const Duration(milliseconds: 300), () {
-                        if (mounted) {
-                          _screenController.scrollService
-                              .resumeContinuousScroll();
-                        }
-                      });
-                    }
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _screenController.verticalScrollController,
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    child: Column(
-                      children: [
-                        if (_screenController.homeController.selectedTab == 0 ||
-                            _screenController.homeController.selectedTab == 1 ||
-                            _screenController.homeController.selectedTab == 2)
-                          ..._buildGoldBarsContent(),
-                        RepaintBoundary(
-                          child: FooterWidget(
-                            scrollController: _screenController
-                                .scrollService.scrollController,
-                            scrollService: _screenController.scrollService,
-                          ),
-                        ),
-                        RepaintBoundary(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 0.h, horizontal: 16.w),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                InkWell(
-                                  onTap: () => ContactOptionsWidget
-                                      .showContactOptionsBottomSheet(context),
-                                  child: Text(
-                                    "للتواصل والدعم اتصل على",
-                                    style: AppTextStyles.dynamiccairoGoogleFont(
-                                      fontSize: 12.sp,
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                                InkWell(
-                                  onTap: () => ContactOptionsWidget
-                                      .showContactOptionsBottomSheet(context),
-                                  child: Row(children: [
-                                    Text(
-                                      "01145209670",
-                                      style:
-                                          AppTextStyles.dynamiccairoGoogleFont(
-                                        fontSize: 12.sp,
-                                        color: AppColors.goldYellow,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ]),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              child: PageView(
+                controller: _screenController.pageController,
+                physics: const PageScrollPhysics(),
+                onPageChanged: (index) {
+                  _screenController.homeController.setSelectedTab(index);
+                },
+                children: [
+                  _buildPageContent(0),
+                  _buildPageContent(1),
+                  _buildPageContent(2),
+                ],
               ),
             ),
           ],
@@ -279,19 +211,98 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<Widget> _buildGoldBarsContent() {
+  Widget _buildPageContent(int tabIndex) {
+    return RefreshIndicator(
+      onRefresh: () => _screenController.refreshAll(),
+      color: AppColors.goldYellow,
+      backgroundColor: AppColors.darkBackground,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollStartNotification) {
+            _screenController.scrollService.stopContinuousScroll();
+          } else if (notification is ScrollEndNotification) {
+            Future.delayed(const Duration(milliseconds: 300), () {
+              if (mounted) {
+                _screenController.scrollService.resumeContinuousScroll();
+              }
+            });
+          }
+          return false;
+        },
+        child: SingleChildScrollView(
+          controller: _screenController.verticalScrollController,
+          physics: const ClampingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          child: Column(
+            children: [
+              ..._buildGoldBarsContent(tabIndex),
+              RepaintBoundary(
+                child: FooterWidget(
+                  scrollController:
+                      _screenController.scrollService.scrollController,
+                  scrollService: _screenController.scrollService,
+                ),
+              ),
+              RepaintBoundary(
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 0.h, horizontal: 16.w),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: () =>
+                            ContactOptionsWidget.showContactOptionsBottomSheet(
+                                context),
+                        child: Text(
+                          "للتواصل والدعم اتصل على",
+                          style: AppTextStyles.dynamiccairoGoogleFont(
+                            fontSize: 12.sp,
+                            color: AppColors.whiteColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () =>
+                            ContactOptionsWidget.showContactOptionsBottomSheet(
+                                context),
+                        child: Row(children: [
+                          Text(
+                            "01145209670",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.goldYellow,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildGoldBarsContent(int tabIndex) {
     return [
-      if (_screenController.homeController.selectedTab == 0)
+      if (tabIndex == 0)
         GoldTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           latestPricesCubit: _screenController.latestPricesCubit,
         )
-      else if (_screenController.homeController.selectedTab == 1)
+      else if (tabIndex == 1)
         GoldBarsTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           homeController: _screenController.homeController,
         )
-      else if (_screenController.homeController.selectedTab == 2)
+      else if (tabIndex == 2)
         GoldCoinsTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           homeController: _screenController.homeController,

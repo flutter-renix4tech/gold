@@ -26,6 +26,13 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setBuySell(bool isBuy) {
+    if (_isBuySelected != isBuy) {
+      _isBuySelected = isBuy;
+      notifyListeners();
+    }
+  }
+
   // Location data
   LocationData _locationData = LocationData.defaultLocation();
   LocationData get locationData => _locationData;
