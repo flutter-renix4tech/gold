@@ -102,7 +102,6 @@ class FooterWidget extends StatelessWidget {
           banners = state.banners;
         }
 
-        // If no banners, show empty container or loading
         if (banners.isEmpty) {
           return Container(
             decoration: BoxDecoration(
@@ -120,7 +119,7 @@ class FooterWidget extends StatelessWidget {
               ),
             ),
             padding: EdgeInsets.only(top: 4.h, bottom: 16.h),
-            height: 70.h,
+            height: 100.h,
             child: state is BannersLoading
                 ? ListView.builder(
                     controller: scrollController,
@@ -129,18 +128,20 @@ class FooterWidget extends StatelessWidget {
                     itemCount: 4,
                     itemBuilder: (context, index) {
                       return Container(
-                        width: 70.w,
-                        margin: EdgeInsets.symmetric(horizontal: 9.w),
+                        width: 280.w,
+                        height: 80.h,
+                        margin: EdgeInsets.symmetric(horizontal: 8.w),
                         child: Shimmer(
                           duration: const Duration(seconds: 2),
                           color: AppColors.goldYellow.withOpacity(0.3),
-                          child: ClipOval(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8.r),
                             child: Container(
-                              width: 60.w,
-                              height: 60.w,
+                              width: 280.w,
+                              height: 80.h,
                               decoration: BoxDecoration(
                                 color: AppColors.goldYellow.withOpacity(0.2),
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(8.r),
                               ),
                             ),
                           ),
@@ -172,7 +173,7 @@ class FooterWidget extends StatelessWidget {
           //   ),
           // ),
           padding: EdgeInsets.only(top: 4.h, bottom: 16.h),
-          height: 70.h,
+          height: 100.h,
           child: Stack(
             children: [
               // ListView for displaying images
@@ -185,40 +186,41 @@ class FooterWidget extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final banner = items[index];
                   return Container(
-                    width: 60.w,
-                    height: 60.w,
-                    margin: EdgeInsets.symmetric(horizontal: 9.w),
+                    width: 280.w,
+                    height: 80.h,
+                    margin: EdgeInsets.symmetric(horizontal: 8.w),
                     alignment: Alignment.center,
-                    child: ClipOval(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
                       child: CachedNetworkImage(
                         imageUrl: banner.image,
                         fit: BoxFit.cover,
-                        width: 50.w,
-                        height: 50.w,
+                        width: 280.w,
+                        height: 80.h,
                         placeholder: (context, url) => Shimmer(
                           duration: const Duration(seconds: 2),
                           color: AppColors.goldYellow.withOpacity(0.3),
                           child: Container(
-                            width: 60.w,
-                            height: 50.w,
+                            width: 280.w,
+                            height: 80.h,
                             decoration: BoxDecoration(
                               color: AppColors.goldYellow.withOpacity(0.2),
-                              shape: BoxShape.circle,
+                              borderRadius: BorderRadius.circular(8.r),
                             ),
                           ),
                         ),
                         errorWidget: (context, url, error) {
                           return Container(
-                            width: 60.w,
-                            height: 50.w,
+                            width: 280.w,
+                            height: 80.h,
                             decoration: BoxDecoration(
                               color: AppColors.goldYellow.withOpacity(0.3),
-                              shape: BoxShape.circle,
+                              borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Icon(
-                              Icons.business,
+                              Icons.image_not_supported,
                               color: AppColors.goldYellow,
-                              size: 30.sp,
+                              size: 40.sp,
                             ),
                           );
                         },
@@ -251,9 +253,9 @@ class FooterWidget extends StatelessWidget {
                         },
                         behavior: HitTestBehavior.translucent,
                         child: Container(
-                          width: 60.w,
-                          height: 50.w,
-                          margin: EdgeInsets.symmetric(horizontal: 9.w),
+                          width: 280.w,
+                          height: 80.h,
+                          margin: EdgeInsets.symmetric(horizontal: 8.w),
                         ),
                       );
                     },

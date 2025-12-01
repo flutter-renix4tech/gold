@@ -249,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding:
                       EdgeInsets.symmetric(vertical: 0.h, horizontal: 16.w),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       InkWell(
                         onTap: () =>
