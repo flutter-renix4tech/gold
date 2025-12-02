@@ -1,5 +1,4 @@
 import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
-import 'package:aspire_tech/core/utils/app_images/app_images.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -189,38 +188,38 @@ class _HeaderWidgetState extends State<HeaderWidget>
                               return InkWell(
                                 key: widget.branchDropdownKey,
                                 onTap: widget.onBranchTap,
-                                child: SizedBox(
-                                  width: 90.w,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 6.w,
-                                      vertical: 6.h,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            widget.selectedBranch,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 7.sp,
-                                              color: AppColors.whiteColor,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w,
+                                    vertical: 6.h,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: 60.w,
+                                        ),
+                                        child: Text(
+                                          widget.selectedBranch,
+                                          style: AppTextStyles
+                                              .dynamiccairoGoogleFont(
+                                            fontSize: 7.sp,
+                                            color: AppColors.whiteColor,
                                           ),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 1,
                                         ),
-                                        SizedBox(width: 2.w),
-                                        Icon(
-                                          widget.isBranchDropdownOpen
-                                              ? Icons.keyboard_arrow_up
-                                              : Icons.keyboard_arrow_down,
-                                          color: AppColors.whiteColor,
-                                          size: 16.sp,
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                      SizedBox(width: 2.w),
+                                      Icon(
+                                        widget.isBranchDropdownOpen
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: AppColors.whiteColor,
+                                        size: 16.sp,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
