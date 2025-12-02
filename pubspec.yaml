@@ -35,7 +35,7 @@ dependencies:
   url_launcher: ^6.3.1
   audioplayers: ^6.1.2
   flutter_audio_waveforms: ^1.2.1+8
-  carousel_slider: ^5.0.0
+  carousel_slider: ^5.1.1
   dots_indicator: ^3.0.0
   image_picker: ^1.1.2
   record: ^6.0.0
