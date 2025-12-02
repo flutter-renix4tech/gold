@@ -1,7 +1,7 @@
 name: aspire_tech
 description: "A new Flutter project."
 
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+2
 
@@ -11,11 +11,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
+
   cupertino_icons: ^1.0.8
-  
+
   change_app_package_name: ^1.4.0
-  
+
   flutter_bloc: ^9.1.1
   dio: ^5.7.0
   easy_localization: ^3.0.7
@@ -60,7 +60,6 @@ dev_dependencies:
   flutter_launcher_icons: ^0.13.1
 
 flutter:
-
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:

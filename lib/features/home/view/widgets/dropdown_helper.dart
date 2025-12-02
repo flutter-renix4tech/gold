@@ -26,9 +26,13 @@ class DropdownHelper {
           PageRouteBuilder(
             opaque: false,
             barrierColor: Colors.black.withOpacity(0.3),
+            barrierDismissible: true,
             pageBuilder: (context, animation, secondaryAnimation) {
               return GestureDetector(
-                onTap: onDismiss,
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  Navigator.of(context).pop();
+                },
                 child: Container(
                   color: Colors.transparent,
                   child: Stack(
@@ -39,9 +43,11 @@ class DropdownHelper {
                             offset.dx -
                             size.width,
                         width: size.width,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: Container(
+                        child: GestureDetector(
+                          onTap: () {}, // Absorb taps on dropdown content
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
@@ -137,6 +143,7 @@ class DropdownHelper {
                           ),
                         ),
                       ),
+                    ),
                     ],
                   ),
                 ),

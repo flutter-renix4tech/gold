@@ -188,38 +188,37 @@ class _HeaderWidgetState extends State<HeaderWidget>
                               return InkWell(
                                 key: widget.branchDropdownKey,
                                 onTap: widget.onBranchTap,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 6.w,
-                                    vertical: 6.h,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxWidth: 60.w,
-                                        ),
-                                        child: Text(
-                                          widget.selectedBranch,
-                                          style: AppTextStyles
-                                              .dynamiccairoGoogleFont(
-                                            fontSize: 7.sp,
-                                            color: AppColors.whiteColor,
+                                child: SizedBox(
+                                  width: 70.w,
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6.w,
+                                      vertical: 6.h,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            widget.selectedBranch,
+                                            style: AppTextStyles
+                                                .dynamiccairoGoogleFont(
+                                              fontSize: 7.sp,
+                                              color: AppColors.whiteColor,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                            maxLines: 1,
                                           ),
-                                          overflow: TextOverflow.ellipsis,
-                                          maxLines: 1,
                                         ),
-                                      ),
-                                      SizedBox(width: 2.w),
-                                      Icon(
-                                        widget.isBranchDropdownOpen
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        color: AppColors.whiteColor,
-                                        size: 16.sp,
-                                      ),
-                                    ],
+                                        SizedBox(width: 2.w),
+                                        Icon(
+                                          widget.isBranchDropdownOpen
+                                              ? Icons.keyboard_arrow_up
+                                              : Icons.keyboard_arrow_down,
+                                          color: AppColors.whiteColor,
+                                          size: 16.sp,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               );
