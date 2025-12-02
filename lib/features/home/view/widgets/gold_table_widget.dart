@@ -246,9 +246,8 @@ class GoldTableWidget extends StatelessWidget {
         final lastUpdate =
             '${lastUpdateTime.hour.toString().padLeft(2, '0')}:${lastUpdateTime.minute.toString().padLeft(2, '0')}:${lastUpdateTime.second.toString().padLeft(2, '0')}';
 
-        final gapColor = isPositive
-            ? const Color(0xFF7F8846)
-            : const Color(0xFFF75A65);
+        final gapColor =
+            isPositive ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
         final gapIcon = isPositive ? Icons.trending_up : Icons.trending_down;
         final gapSign = isPositive ? '+' : '-';
 
@@ -338,7 +337,11 @@ class GoldTableWidget extends StatelessWidget {
 
   Widget _buildKarat24Card({GoldPricesData? data}) {
     final sellPrice = data?.getSellPrice('24') ?? 0.0;
-    final buyPrice = data?.getBuyPrice('24') ?? 0.0;
+    final differenceValue =
+        data?.getBuySellDifferenceNumericDisplay('24') ?? '0';
+    final isUp = data?.isBuySellDifferenceUp('24') ?? false;
+    final differenceColor =
+        isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
 
     return Container(
       height: 61.h,
@@ -389,7 +392,7 @@ class GoldTableWidget extends StatelessWidget {
             ],
           ),
           Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Row(
@@ -420,7 +423,6 @@ class GoldTableWidget extends StatelessWidget {
               ),
               SizedBox(height: 5.h),
               Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding:
@@ -436,12 +438,18 @@ class GoldTableWidget extends StatelessWidget {
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
+                    "$differenceValue ج",
                     style: AppTextStyles.dynamiccairoGoogleFont(
                       fontSize: 10.sp,
-                      color: AppColors.whiteColor,
+                      color: differenceColor,
                       fontWeight: FontWeight.w500,
                     ),
+                  ),
+                  SizedBox(width: 2.w),
+                  Icon(
+                    isUp ? Icons.trending_up : Icons.trending_down,
+                    color: differenceColor,
+                    size: 12.sp,
                   ),
                 ],
               ),
@@ -454,7 +462,11 @@ class GoldTableWidget extends StatelessWidget {
 
   Widget _buildKaratCard(String karat, {GoldPricesData? data}) {
     final sellPrice = data?.getSellPrice(karat) ?? 0.0;
-    final buyPrice = data?.getBuyPrice(karat) ?? 0.0;
+    final differenceValue =
+        data?.getBuySellDifferenceNumericDisplay(karat) ?? '0';
+    final isUp = data?.isBuySellDifferenceUp(karat) ?? false;
+    final differenceColor =
+        isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
 
     return Container(
       height: 75.h,
@@ -521,13 +533,24 @@ class GoldTableWidget extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 4.w),
-              Text(
-                "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.w500,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "$differenceValue ج",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 10.sp,
+                      color: differenceColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(width: 2.w),
+                  Icon(
+                    isUp ? Icons.trending_up : Icons.trending_down,
+                    color: differenceColor,
+                    size: 10.sp,
+                  ),
+                ],
               ),
             ],
           ),
@@ -537,9 +560,7 @@ class GoldTableWidget extends StatelessWidget {
   }
 
   Widget _buildGoldPoundCard({GoldPricesData? data}) {
-    final goldPoundPrice = data != null
-        ? data.goldPound.toDouble()
-        : 0.0;
+    final goldPoundPrice = data?.goldPound ?? 0.0;
 
     return Container(
       height: 61.h,
@@ -586,7 +607,7 @@ class GoldTableWidget extends StatelessWidget {
             ),
           ),
           Text(
-            "${HomeUtils.formatNumber(goldPoundPrice.toInt())} جنيه",
+            "${goldPoundPrice.toStringAsFixed(2)} الف جنيه",
             style: AppTextStyles.dynamiccairoGoogleFont(
               fontSize: 10.sp,
               color: AppColors.whiteColor,
@@ -672,4 +693,3 @@ class GoldTableWidget extends StatelessWidget {
     );
   }
 }
-

@@ -33,11 +33,11 @@ class GoldPricesResponse {
 class GoldPricesData {
   final String baseCurrency;
   final String perGram;
-  final int buySellDifference14;
-  final int buySellDifference18;
-  final int buySellDifference21;
-  final int buySellDifference24;
-  final int goldPound;
+  final String buySellDifference14;
+  final String buySellDifference18;
+  final String buySellDifference21;
+  final String buySellDifference24;
+  final double goldPound;
   final int ounce;
   final int saghaDollar;
   final Map<String, String> karatPrices;
@@ -79,11 +79,11 @@ class GoldPricesData {
     return GoldPricesData(
       baseCurrency: json['base_currency'] as String? ?? 'EGP',
       perGram: json['per_gram'] as String? ?? '0',
-      buySellDifference14: _parseInt(json['buy_sell_difference_14']),
-      buySellDifference18: _parseInt(json['buy_sell_difference_18']),
-      buySellDifference21: _parseInt(json['buy_sell_difference_21']),
-      buySellDifference24: _parseInt(json['buy_sell_difference_24']),
-      goldPound: _parseInt(json['gold_pound']),
+      buySellDifference14: json['buy_sell_difference_14']?.toString() ?? '',
+      buySellDifference18: json['buy_sell_difference_18']?.toString() ?? '',
+      buySellDifference21: json['buy_sell_difference_21']?.toString() ?? '',
+      buySellDifference24: json['buy_sell_difference_24']?.toString() ?? '',
+      goldPound: _parseDouble(json['gold_pound']),
       ounce: _parseInt(json['ounce']),
       saghaDollar: _parseInt(json['sagha_dollar']),
       karatPrices: karatPrices,
@@ -92,16 +92,33 @@ class GoldPricesData {
 
   static int _parseInt(dynamic value) {
     if (value is int) return value;
-    if (value is String) return int.tryParse(value) ?? 0;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      // Try to parse as double first (for values like "44800.00")
+      final doubleValue = double.tryParse(value);
+      if (doubleValue != null) {
+        return doubleValue.toInt();
+      }
+      // Fallback: try to parse as int
+      return int.tryParse(value) ?? 0;
+    }
     return 0;
   }
 
-  /// Get buy/sell difference for a specific karat
-  int getBuySellDifference(String karat) {
+  static double _parseDouble(dynamic value) {
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  /// Get buy/sell difference raw string for a specific karat (e.g., "↓ 25 ج")
+  String getBuySellDifferenceString(String karat) {
     switch (karat) {
       case '14':
       case '14K':
-        // Use buy_sell_difference_14, if not available (0) use 0
         return buySellDifference14;
       case '18':
       case '18K':
@@ -113,9 +130,28 @@ class GoldPricesData {
       case '24K':
         return buySellDifference24;
       default:
-        // Default to 0 for unknown karats
-        return 0;
+        return '';
     }
+  }
+
+  /// Get numeric value of buy/sell difference for a specific karat
+  int getBuySellDifference(String karat) {
+    final diffString = getBuySellDifferenceString(karat);
+    // Extract numeric value from string like "↓ 29 ج"
+    final numericString = diffString.replaceAll(RegExp(r'[^0-9]'), '');
+    return int.tryParse(numericString) ?? 0;
+  }
+
+  /// Check if the buy/sell difference is trending up (↑) or down (↓)
+  bool isBuySellDifferenceUp(String karat) {
+    final diffString = getBuySellDifferenceString(karat);
+    return diffString.contains('↑');
+  }
+
+  /// Check if the buy/sell difference is trending down (↓)
+  bool isBuySellDifferenceDown(String karat) {
+    final diffString = getBuySellDifferenceString(karat);
+    return diffString.contains('↓');
   }
 
   /// Get sell price for a karat - returns the original String value from API
@@ -143,6 +179,14 @@ class GoldPricesData {
     if (sellPrice == null) return null;
     final difference = getBuySellDifference(karat);
     return sellPrice - difference;
+  }
+
+  /// Get the numeric part only from the buy/sell difference string (e.g., "25" from "↓ 25 ج")
+  String getBuySellDifferenceNumericDisplay(String karat) {
+    final diffString = getBuySellDifferenceString(karat);
+    // Extract numeric value from string like "↓ 29 ج"
+    final numericString = diffString.replaceAll(RegExp(r'[^0-9]'), '');
+    return numericString.isEmpty ? '0' : numericString;
   }
 
   Map<String, dynamic> toJson() {
