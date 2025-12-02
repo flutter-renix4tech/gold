@@ -123,7 +123,8 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                   ),
                                 ),
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Expanded(
@@ -264,7 +265,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -276,7 +277,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -288,7 +289,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -301,7 +302,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -326,4 +327,3 @@ class GoldCoinsTableWidget extends StatelessWidget {
     );
   }
 }
-

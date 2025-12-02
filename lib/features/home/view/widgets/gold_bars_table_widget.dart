@@ -263,7 +263,7 @@ class GoldBarsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -275,7 +275,7 @@ class GoldBarsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -287,7 +287,7 @@ class GoldBarsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
@@ -300,7 +300,7 @@ class GoldBarsTableWidget extends StatelessWidget {
                                                   .dynamiccairoGoogleFont(
                                                 fontSize: 8.sp,
                                                 color: AppColors.whiteColor,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
