@@ -173,12 +173,22 @@ class GoldPricesData {
     return double.tryParse(priceStr);
   }
 
-  /// Get buy price for a karat (sell price - difference)
+  /// Get buy price for a karat from karatPrices (e.g., "24K_sell")
+  String? getBuyPriceString(String karat) {
+    final key = karat.endsWith('K') ? '${karat}_sell' : '${karat}K_sell';
+    final priceStr = karatPrices[key];
+    if (priceStr == null) {
+      return null;
+    }
+    return priceStr; // Return original String - NO PARSING
+  }
+
+  /// Get buy price for a karat - converts to double only when needed for calculations
   double? getBuyPrice(String karat) {
-    final sellPrice = getSellPrice(karat);
-    if (sellPrice == null) return null;
-    final difference = getBuySellDifference(karat);
-    return sellPrice - difference;
+    final priceStr = getBuyPriceString(karat);
+    if (priceStr == null) return null;
+    // Parse ONLY when needed for calculations
+    return double.tryParse(priceStr);
   }
 
   /// Get the numeric part only from the buy/sell difference string (e.g., "25" from "↓ 25 ج")
