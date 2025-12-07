@@ -375,7 +375,7 @@ class GoldTableWidget extends StatelessWidget {
                   Text(
                     "عيار 24",
                     style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 12.833.sp,
+                      fontSize: 14.sp,
                       color: AppColors.goldYellow,
                       fontWeight: FontWeight.w500,
                     ),
@@ -403,7 +403,7 @@ class GoldTableWidget extends StatelessWidget {
                   Text(
                     "$differenceValue ج",
                     style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 8.sp,
+                      fontSize: 9.sp,
                       color: differenceColor,
                       fontWeight: FontWeight.w500,
                     ),
@@ -412,7 +412,7 @@ class GoldTableWidget extends StatelessWidget {
                   Icon(
                     isUp ? Icons.trending_up : Icons.trending_down,
                     color: differenceColor,
-                    size: 10.sp,
+                    size: 12.sp,
                   ),
                 ],
               ),
@@ -431,7 +431,7 @@ class GoldTableWidget extends StatelessWidget {
                     child: Text(
                       "بيع",
                       style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 8.sp,
+                        fontSize: 9.sp,
                         color: const Color(0xFF7F8846),
                         fontWeight: FontWeight.w500,
                       ),
@@ -441,7 +441,7 @@ class GoldTableWidget extends StatelessWidget {
                   Text(
                     "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
                     style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 10.sp,
+                      fontSize: 11.sp,
                       color: AppColors.whiteColor,
                       fontWeight: FontWeight.w500,
                     ),
@@ -457,7 +457,7 @@ class GoldTableWidget extends StatelessWidget {
                     child: Text(
                       "شراء",
                       style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 8.sp,
+                        fontSize: 9.sp,
                         color: const Color(0xFFF75A65),
                         fontWeight: FontWeight.w500,
                       ),
@@ -467,7 +467,7 @@ class GoldTableWidget extends StatelessWidget {
                   Text(
                     "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
                     style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 10.sp,
+                      fontSize: 11.sp,
                       color: AppColors.whiteColor,
                       fontWeight: FontWeight.w500,
                     ),
@@ -517,7 +517,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "عيار $karat",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 12.sp,
+                  fontSize: 13.sp,
                   color: AppColors.goldYellow,
                   fontWeight: FontWeight.w500,
                 ),
@@ -526,7 +526,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "$differenceValue ج",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 8.sp,
+                  fontSize: 9.sp,
                   color: differenceColor,
                   fontWeight: FontWeight.w500,
                 ),
@@ -535,7 +535,7 @@ class GoldTableWidget extends StatelessWidget {
               Icon(
                 isUp ? Icons.trending_up : Icons.trending_down,
                 color: differenceColor,
-                size: 10.sp,
+                size: 12.sp,
               ),
             ],
           ),
@@ -546,7 +546,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "بيع",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 7.sp,
+                  fontSize: 8.sp,
                   color: AppColors.whiteColor,
                   fontWeight: FontWeight.w500,
                 ),
@@ -555,7 +555,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
+                  fontSize: 11.sp,
                   color: AppColors.whiteColor,
                   fontWeight: FontWeight.w500,
                 ),
@@ -569,7 +569,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "شراء",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 7.sp,
+                  fontSize: 8.sp,
                   color: AppColors.whiteColor,
                   fontWeight: FontWeight.w500,
                 ),
@@ -578,7 +578,7 @@ class GoldTableWidget extends StatelessWidget {
               Text(
                 "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
                 style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
+                  fontSize: 11.sp,
                   color: AppColors.whiteColor,
                   fontWeight: FontWeight.w500,
                 ),

@@ -117,20 +117,23 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                 Text(
                                   "ارض الذهب",
                                   style: AppTextStyles.dynamiccairoGoogleFont(
-                                    fontSize: 10.sp,
+                                    fontSize: 14.sp,
                                     color: AppColors.whiteColor,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                            Text(
-                              widget.lastUpdateTime != null
-                                  ? _formatDateTime(widget.lastUpdateTime!)
-                                  : _formatDateTime(DateTime.now()),
-                              style: AppTextStyles.dynamiccairoGoogleFont(
-                                fontSize: 7.sp,
-                                color: Colors.grey[300],
+                            Padding(
+                              padding: EdgeInsets.only(right: 15.w),
+                              child: Text(
+                                widget.lastUpdateTime != null
+                                    ? _formatDateTime(widget.lastUpdateTime!)
+                                    : _formatDateTime(DateTime.now()),
+                                style: AppTextStyles.dynamiccairoGoogleFont(
+                                  fontSize: 10.sp,
+                                  color: Colors.grey[300],
+                                ),
                               ),
                             ),
                           ],
