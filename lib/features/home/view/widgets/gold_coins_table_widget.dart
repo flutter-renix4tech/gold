@@ -133,7 +133,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
-                                          fontSize: 10.sp,
+                                          fontSize: 13.sp,
                                           color: AppColors.whiteColor,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -145,7 +145,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
-                                          fontSize: 10.sp,
+                                          fontSize: 13.sp,
                                           color: AppColors.whiteColor,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -157,7 +157,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
-                                          fontSize: 10.sp,
+                                          fontSize: 13.sp,
                                           color: AppColors.whiteColor,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -169,7 +169,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles
                                             .dynamiccairoGoogleFont(
-                                          fontSize: 10.sp,
+                                          fontSize: 13.sp,
                                           color: AppColors.whiteColor,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -263,7 +263,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                               textAlign: TextAlign.center,
                                               style: AppTextStyles
                                                   .dynamiccairoGoogleFont(
-                                                fontSize: 8.sp,
+                                                fontSize: 12.sp,
                                                 color: AppColors.whiteColor,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -275,7 +275,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                               textAlign: TextAlign.center,
                                               style: AppTextStyles
                                                   .dynamiccairoGoogleFont(
-                                                fontSize: 8.sp,
+                                                fontSize: 13.sp,
                                                 color: AppColors.whiteColor,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -287,7 +287,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                               textAlign: TextAlign.center,
                                               style: AppTextStyles
                                                   .dynamiccairoGoogleFont(
-                                                fontSize: 8.sp,
+                                                fontSize: 13.sp,
                                                 color: AppColors.whiteColor,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -300,7 +300,7 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                               textAlign: TextAlign.center,
                                               style: AppTextStyles
                                                   .dynamiccairoGoogleFont(
-                                                fontSize: 8.sp,
+                                                fontSize: 13.sp,
                                                 color: AppColors.whiteColor,
                                                 fontWeight: FontWeight.bold,
                                               ),

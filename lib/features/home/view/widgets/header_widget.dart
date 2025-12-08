@@ -95,7 +95,7 @@ class _HeaderWidgetState extends State<HeaderWidget>
         child: Stack(
           children: [
             Padding(
-              padding: EdgeInsets.only(left: 0.w, top: 22.h, right: 20.w),
+              padding: EdgeInsets.only(left: 0.w, top: 22.h, right: 0.w),
               child: Column(
                 children: [
                   Row(
@@ -110,10 +110,9 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                 Image.asset(
                                   "assets/images/logowithout.png",
                                   // AppImages.splashImage,
-                                  width: 30.w,
-                                  height: 24.h,
+                                  width: 50.w,
+                                  height: 30.h,
                                 ),
-                                SizedBox(width: 4.w),
                                 Text(
                                   "ارض الذهب",
                                   style: AppTextStyles.dynamiccairoGoogleFont(

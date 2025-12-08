@@ -13,6 +13,7 @@ import 'package:aspire_tech/features/home/view/widgets/gold_coins_table_widget.d
 import 'package:aspire_tech/features/home/view/widgets/gold_table_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/header_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/navigation_tabs_widget.dart';
+import 'package:aspire_tech/features/home/view/widgets/news_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/quantity_inputs_widget.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
@@ -173,7 +174,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                     onMainBranchTap: () {
-                      // عرض تفاصيل الفرع مباشرة بدلاً من dropdown
                       final mainBranch = _screenController
                           .homeController.locationData.mainBranch;
                       if (mainBranch != null) {
@@ -236,14 +236,20 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Column(
             children: [
-              ..._buildGoldBarsContent(tabIndex),
-              RepaintBoundary(
-                child: FooterWidget(
-                  scrollController:
-                      _screenController.scrollService.scrollController,
-                  scrollService: _screenController.scrollService,
+              if (tabIndex == 2)
+                // News Tab Content
+                NewsWidget()
+              else
+                // Gold Tabs Content
+                ..._buildGoldBarsContent(tabIndex),
+              if (tabIndex != 2)
+                RepaintBoundary(
+                  child: FooterWidget(
+                    scrollController:
+                        _screenController.scrollService.scrollController,
+                    scrollService: _screenController.scrollService,
+                  ),
                 ),
-              ),
               RepaintBoundary(
                 child: Container(
                   padding:
@@ -293,47 +299,101 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _buildGoldBarsContent(int tabIndex) {
     return [
       if (tabIndex == 0)
+        // First Tab: Gold (remains as is)
         GoldTableWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           latestPricesCubit: _screenController.latestPricesCubit,
         )
       else if (tabIndex == 1)
-        GoldBarsTableWidget(
+        // Second Tab: Bars and Coins
+        Column(
+          children: [
+            // Label for Gold Bars
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.rectangle_outlined,
+                    color: AppColors.goldYellow,
+                    size: 20.sp,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    " السبائك",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 16.sp,
+                      color: AppColors.goldYellow,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 12.h),
+            GoldBarsTableWidget(
+              goldPricesCubit: _screenController.goldPricesCubit,
+              homeController: _screenController.homeController,
+            ),
+            SizedBox(height: 24.h),
+            // Label for Gold Coins
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.monetization_on_outlined,
+                    color: AppColors.goldYellow,
+                    size: 20.sp,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    "العملات الذهبية",
+                    style: AppTextStyles.dynamiccairoGoogleFont(
+                      fontSize: 16.sp,
+                      color: AppColors.goldYellow,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 12.h),
+            GoldCoinsTableWidget(
+              goldPricesCubit: _screenController.goldPricesCubit,
+              homeController: _screenController.homeController,
+            ),
+          ],
+        ),
+      if (tabIndex == 0) ...[
+        SizedBox(height: 16.h),
+        RepaintBoundary(
+          child: BuySellButtonsWidget(
+            homeController: _screenController.homeController,
+          ),
+        ),
+        SizedBox(height: 16.h),
+        RepaintBoundary(
+          child: QuantityInputsWidget(
+            goldPricesCubit: _screenController.goldPricesCubit,
+            homeController: _screenController.homeController,
+            karatControllers: _screenController.karatControllers,
+          ),
+        ),
+        SizedBox(height: 16.h),
+        RepaintBoundary(
+          child: CommissionSectionWidget(
+            commissionController: _screenController.commissionController,
+            homeController: _screenController.homeController,
+          ),
+        ),
+        SizedBox(height: 16.h),
+        AccountSummaryWidget(
           goldPricesCubit: _screenController.goldPricesCubit,
           homeController: _screenController.homeController,
-        )
-      else if (tabIndex == 2)
-        GoldCoinsTableWidget(
-          goldPricesCubit: _screenController.goldPricesCubit,
-          homeController: _screenController.homeController,
         ),
-      SizedBox(height: 16.h),
-      RepaintBoundary(
-        child: BuySellButtonsWidget(
-          homeController: _screenController.homeController,
-        ),
-      ),
-      SizedBox(height: 16.h),
-      RepaintBoundary(
-        child: QuantityInputsWidget(
-          goldPricesCubit: _screenController.goldPricesCubit,
-          homeController: _screenController.homeController,
-          karatControllers: _screenController.karatControllers,
-        ),
-      ),
-      SizedBox(height: 16.h),
-      RepaintBoundary(
-        child: CommissionSectionWidget(
-          commissionController: _screenController.commissionController,
-          homeController: _screenController.homeController,
-        ),
-      ),
-      SizedBox(height: 16.h),
-      AccountSummaryWidget(
-        goldPricesCubit: _screenController.goldPricesCubit,
-        homeController: _screenController.homeController,
-      ),
-      SizedBox(height: 16.h),
+        SizedBox(height: 16.h),
+      ],
     ];
   }
 }

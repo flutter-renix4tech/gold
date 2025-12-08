@@ -365,116 +365,130 @@ class GoldTableWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "عيار 24",
-                    style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 14.sp,
-                      color: AppColors.goldYellow,
-                      fontWeight: FontWeight.w500,
-                    ),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+              Flexible(
+                child: Text(
+                  "عيار 24",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 12.sp,
+                    color: AppColors.goldYellow,
+                    fontWeight: FontWeight.w500,
                   ),
-                  SizedBox(width: 10.083.w),
-                  InkWell(
-                    onTap: () {
-                      goldPricesCubit.refreshGoldPrices();
-                    },
-                    child: SizedBox(
-                      width: 22.w,
-                      height: 22.h,
-                      child: Image.asset(
-                        "assets/images/iconsrefresh.png",
-                        fit: BoxFit.contain,
+                ),
+              ),
+                    SizedBox(width: 8.w),
+                    InkWell(
+                      onTap: () {
+                        goldPricesCubit.refreshGoldPrices();
+                      },
+                      child: SizedBox(
+                        width: 22.w,
+                        height: 22.h,
+                        child: Image.asset(
+                          "assets/images/iconsrefresh.png",
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 4.h),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "$differenceValue ج",
-                    style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 9.sp,
+                  ],
+                ),
+                SizedBox(height: 2.h),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        "$differenceValue ج",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 7.sp,
+                          color: differenceColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 2.w),
+                    Icon(
+                      isUp ? Icons.trending_up : Icons.trending_down,
                       color: differenceColor,
-                      fontWeight: FontWeight.w500,
+                      size: 10.sp,
                     ),
-                  ),
-                  SizedBox(width: 2.w),
-                  Icon(
-                    isUp ? Icons.trending_up : Icons.trending_down,
-                    color: differenceColor,
-                    size: 12.sp,
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                    child: Text(
-                      "بيع",
-                      style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 9.sp,
-                        color: const Color(0xFF7F8846),
-                        fontWeight: FontWeight.w500,
+          Flexible(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                      child: Text(
+                        "بيع",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 9.sp,
+                          color: const Color(0xFF7F8846),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
-                    style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 11.sp,
-                      color: AppColors.whiteColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 5.h),
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                    child: Text(
-                      "شراء",
-                      style: AppTextStyles.dynamiccairoGoogleFont(
-                        fontSize: 9.sp,
-                        color: const Color(0xFFF75A65),
-                        fontWeight: FontWeight.w500,
+                    SizedBox(width: 4.w),
+                    Flexible(
+                      child: Text(
+                        "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 10.sp,
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
-                    style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 11.sp,
-                      color: AppColors.whiteColor,
-                      fontWeight: FontWeight.w500,
+                  ],
+                ),
+                SizedBox(height: 3.h),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                      child: Text(
+                        "شراء",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 9.sp,
+                          color: const Color(0xFFF75A65),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    SizedBox(width: 4.w),
+                    Flexible(
+                      child: Text(
+                        "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 10.sp,
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -510,38 +524,45 @@ class GoldTableWidget extends StatelessWidget {
       padding: EdgeInsets.all(10.w),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                "عيار $karat",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 13.sp,
-                  color: AppColors.goldYellow,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  "عيار $karat",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 11.sp,
+                    color: AppColors.goldYellow,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-              SizedBox(width: 4.w),
-              Text(
-                "$differenceValue ج",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 9.sp,
-                  color: differenceColor,
-                  fontWeight: FontWeight.w500,
+              SizedBox(width: 3.w),
+              Flexible(
+                child: Text(
+                  "$differenceValue ج",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 7.sp,
+                    color: differenceColor,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               SizedBox(width: 2.w),
               Icon(
                 isUp ? Icons.trending_up : Icons.trending_down,
                 color: differenceColor,
-                size: 12.sp,
+                size: 10.sp,
               ),
             ],
           ),
-          SizedBox(height: 2.h),
+          SizedBox(height: 1.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "بيع",
@@ -552,19 +573,23 @@ class GoldTableWidget extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 4.w),
-              Text(
-                "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 11.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 10.sp,
+                    color: AppColors.whiteColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 3.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "شراء",
@@ -575,12 +600,15 @@ class GoldTableWidget extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 4.w),
-              Text(
-                "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 11.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 10.sp,
+                    color: AppColors.whiteColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
@@ -613,18 +641,19 @@ class GoldTableWidget extends StatelessWidget {
       padding: EdgeInsets.all(10.w),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             "سعر جنية الذهب",
             style: AppTextStyles.dynamiccairoGoogleFont(
-              fontSize: 10.sp,
+              fontSize: 11.sp,
               color: AppColors.goldYellow,
             ),
           ),
           Container(
             height: 1.h,
             width: double.infinity,
-            margin: EdgeInsets.symmetric(vertical: 8.h, horizontal: 10.w),
+            margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 5.w),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
@@ -637,12 +666,15 @@ class GoldTableWidget extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            "${goldPoundPrice.toStringAsFixed(2)} الف جنيه",
-            style: AppTextStyles.dynamiccairoGoogleFont(
-              fontSize: 10.sp,
-              color: AppColors.whiteColor,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              "${goldPoundPrice.toStringAsFixed(2)} الف جنيه",
+              style: AppTextStyles.dynamiccairoGoogleFont(
+                fontSize: 11.sp,
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
@@ -675,46 +707,61 @@ class GoldTableWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                "دولار الصاغة",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
-                  color: AppColors.goldYellow,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  "دولار الصاغة",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 11.sp,
+                    color: AppColors.goldYellow,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-              Text(
-                "${dollarSaga.toStringAsFixed(2)} جنيه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.w500,
+              SizedBox(width: 4.w),
+              Flexible(
+                child: Text(
+                  "${dollarSaga.toStringAsFixed(2)} جنيه",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 11.sp,
+                    color: AppColors.whiteColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                "الاونصه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
-                  color: AppColors.goldYellow,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  "الاونصه",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 11.sp,
+                    color: AppColors.goldYellow,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-              Text(
-                "${HomeUtils.formatNumber(ouncePrice.toInt())} جنيه",
-                style: AppTextStyles.dynamiccairoGoogleFont(
-                  fontSize: 10.sp,
-                  color: AppColors.whiteColor,
-                  fontWeight: FontWeight.w500,
+              SizedBox(width: 4.w),
+              Flexible(
+                child: Text(
+                  "${HomeUtils.formatNumber(ouncePrice.toInt())} جنيه",
+                  style: AppTextStyles.dynamiccairoGoogleFont(
+                    fontSize: 11.sp,
+                    color: AppColors.whiteColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],

@@ -23,7 +23,7 @@ class NavigationTabsWidget extends StatelessWidget {
               onTabChanged(selectedTab - 1);
             }
           } else if (details.primaryVelocity! < 0) {
-            if (selectedTab < 2) {
+            if (selectedTab < 3) {
               onTabChanged(selectedTab + 1);
             }
           }
@@ -48,8 +48,8 @@ class NavigationTabsWidget extends StatelessWidget {
             child: Row(
               children: [
                 _buildTab("ذهب", 0),
-                _buildTab("سبائك", 1),
-                _buildTab("العملات الذهبية", 2),
+                _buildTab("السبائك والعملات", 1),
+                _buildTab("الأخبار", 2),
               ],
             ),
           ),
@@ -87,10 +87,12 @@ class NavigationTabsWidget extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.dynamiccairoGoogleFont(
-                fontSize: 10.sp,
+                fontSize: title.length > 20 ? 10.sp : 12.sp,
                 color: AppColors.whiteColor,
                 fontWeight: FontWeight.bold,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
