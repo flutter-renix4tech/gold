@@ -2,6 +2,7 @@ import 'package:aspire_tech/core/utils/app_colors/app_color.dart';
 import 'package:aspire_tech/core/utils/app_text_styles/app_text_styles.dart';
 import 'package:aspire_tech/features/home/controller/home_screen_controller.dart';
 import 'package:aspire_tech/features/home/view/widgets/account_summary_widget.dart';
+import 'package:aspire_tech/features/home/view/widgets/branch_details_card.dart';
 import 'package:aspire_tech/features/home/view/widgets/branch_details_dialog.dart';
 import 'package:aspire_tech/features/home/view/widgets/buy_sell_buttons_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/commission_section_widget.dart';
@@ -366,6 +367,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       if (tabIndex == 0) ...[
+        SizedBox(height: 16.h),
+        RepaintBoundary(
+          child: BranchDetailsCard(
+            branch: _screenController.homeController.locationData.branch,
+          ),
+        ),
         SizedBox(height: 16.h),
         RepaintBoundary(
           child: BuySellButtonsWidget(
