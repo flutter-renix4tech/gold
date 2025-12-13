@@ -14,6 +14,9 @@ class GoldTableWidget extends StatelessWidget {
   final GoldPricesCubit goldPricesCubit;
   final LatestPricesCubit latestPricesCubit;
 
+  // Static ValueNotifier to manage karat cycling state
+  static final ValueNotifier<int> _karatIndexNotifier = ValueNotifier<int>(0);
+
   const GoldTableWidget({
     super.key,
     required this.goldPricesCubit,
@@ -337,179 +340,219 @@ class GoldTableWidget extends StatelessWidget {
   }
 
   Widget _buildKarat24Card(BuildContext context, {GoldPricesData? data}) {
-    final sellPrice = data?.getSellPrice('24') ?? 0.0;
-    final buyPrice = data?.getBuyPrice('24') ?? 0.0;
-    final differenceValue =
-        data?.getBuySellDifferenceNumericDisplay('24') ?? '0';
-    final isUp = data?.isBuySellDifferenceUp('24') ?? false;
-    final differenceColor =
-        isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
-
     final isMobile = ResponsiveBreakpoints.of(context).isMobile;
     final isTablet = ResponsiveBreakpoints.of(context).isTablet;
 
-    return Container(
-      height: (isMobile
-              ? 55.0
-              : isTablet
-                  ? 70.0
-                  : 61.0)
-          .h,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            const Color(0xFF3F3F46).withOpacity(0.1),
-            Colors.black.withOpacity(0.1),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(13.75.r),
-        border: Border.all(
-          color: AppColors.goldYellow,
-          width: (isMobile ? 0.8 : 0.917).w,
-        ),
-      ),
-      padding: EdgeInsets.all((isMobile
-              ? 10.0
-              : isTablet
-                  ? 14.0
-                  : 12.0)
-          .w),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+    return ValueListenableBuilder<int>(
+      valueListenable: _karatIndexNotifier,
+      builder: (context, karatIndex, child) {
+        // Karat cycle: 0 = 24, 1 = 21, 2 = 18, 3 = 14
+        final karats = ['24', '21', '18', '14'];
+        final currentKarat = karats[karatIndex];
+
+        final sellPrice = data?.getSellPrice(currentKarat) ?? 0.0;
+        final buyPrice = data?.getBuyPrice(currentKarat) ?? 0.0;
+        final differenceValue =
+            data?.getBuySellDifferenceNumericDisplay(currentKarat) ?? '0';
+        final isUp = data?.isBuySellDifferenceUp(currentKarat) ?? false;
+        final differenceColor =
+            isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
+
+        return Container(
+          height: (isMobile
+                  ? 55.0
+                  : isTablet
+                      ? 70.0
+                      : 61.0)
+              .h,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFF3F3F46).withOpacity(0.1),
+                Colors.black.withOpacity(0.1),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(13.75.r),
+            border: Border.all(
+              color: AppColors.goldYellow,
+              width: (isMobile ? 0.8 : 0.917).w,
+            ),
+          ),
+          padding: EdgeInsets.all((isMobile
+                  ? 10.0
+                  : isTablet
+                      ? 14.0
+                      : 12.0)
+              .w),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(
-                      child: Text(
-                        "عيار 24",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 12.sp,
-                          color: AppColors.goldYellow,
-                          fontWeight: FontWeight.w500,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            "عيار $currentKarat",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.goldYellow,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    InkWell(
-                      onTap: () {
-                        goldPricesCubit.refreshGoldPrices();
-                      },
-                      child: SizedBox(
-                        width: 22.w,
-                        height: 22.h,
-                        child: Image.asset(
-                          "assets/images/iconsrefresh.png",
-                          fit: BoxFit.contain,
+                        SizedBox(width: 8.w),
+                        InkWell(
+                          onTap: () {
+                            // Cycle through karats: 24 -> 21 -> 18 -> 14 -> 24
+                            _karatIndexNotifier.value =
+                                (_karatIndexNotifier.value + 1) % 4;
+                          },
+                          child: SizedBox(
+                            width: 22.w,
+                            height: 22.h,
+                            child: Image.asset(
+                              "assets/images/iconsrefresh.png",
+                              fit: BoxFit.contain,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-                SizedBox(height: 2.h),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        "$differenceValue ج",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 7.sp,
+                    SizedBox(height: 2.h),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            "$differenceValue ج",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 7.sp,
+                              color: differenceColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 2.w),
+                        Icon(
+                          isUp ? Icons.trending_up : Icons.trending_down,
                           color: differenceColor,
-                          fontWeight: FontWeight.w500,
+                          size: 10.sp,
                         ),
-                      ),
-                    ),
-                    SizedBox(width: 2.w),
-                    Icon(
-                      isUp ? Icons.trending_up : Icons.trending_down,
-                      color: differenceColor,
-                      size: 10.sp,
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          Flexible(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+              ),
+              Flexible(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                      child: Text(
-                        "بيع",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 9.sp,
-                          color: const Color(0xFF7F8846),
-                          fontWeight: FontWeight.w500,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 4.w, vertical: 2.h),
+                          child: Text(
+                            "بيع",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 9.sp,
+                              color: const Color(0xFF7F8846),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 4.w),
+                        Flexible(
+                          child: Text(
+                            "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 10.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 4.w),
-                    Flexible(
-                      child: Text(
-                        "${HomeUtils.formatNumber(sellPrice.toInt())} جنيه",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 10.sp,
-                          color: AppColors.whiteColor,
-                          fontWeight: FontWeight.w500,
+                    SizedBox(height: 3.h),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 4.w, vertical: 2.h),
+                          child: Text(
+                            "شراء",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 9.sp,
+                              color: const Color(0xFFF75A65),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 4.w),
+                        Flexible(
+                          child: Text(
+                            "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 10.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                SizedBox(height: 3.h),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                      child: Text(
-                        "شراء",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 9.sp,
-                          color: const Color(0xFFF75A65),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                    Flexible(
-                      child: Text(
-                        "${HomeUtils.formatNumber(buyPrice.toInt())} جنيه",
-                        style: AppTextStyles.dynamiccairoGoogleFont(
-                          fontSize: 10.sp,
-                          color: AppColors.whiteColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _buildKaratCard(BuildContext context, String karat,
+      {GoldPricesData? data}) {
+    // If this is karat 21, 18, or 14 and container 24 is showing that karat, swap to show 24
+    String displayKarat = karat;
+    if (karat == "21" || karat == "18" || karat == "14") {
+      return ValueListenableBuilder<int>(
+        valueListenable: _karatIndexNotifier,
+        builder: (context, karatIndex, child) {
+          // Karat cycle: 0 = 24, 1 = 21, 2 = 18, 3 = 14
+          // If container 24 is showing this karat, show 24 in this container
+          // Otherwise show the original karat
+          bool shouldShow24 = false;
+          if (karat == "21" && karatIndex == 1) {
+            shouldShow24 = true;
+          } else if (karat == "18" && karatIndex == 2) {
+            shouldShow24 = true;
+          } else if (karat == "14" && karatIndex == 3) {
+            shouldShow24 = true;
+          }
+
+          displayKarat = shouldShow24 ? "24" : karat;
+          return _buildKaratCardContent(context, displayKarat, data: data);
+        },
+      );
+    }
+
+    return _buildKaratCardContent(context, displayKarat, data: data);
+  }
+
+  Widget _buildKaratCardContent(BuildContext context, String karat,
       {GoldPricesData? data}) {
     final sellPrice = data?.getSellPrice(karat) ?? 0.0;
     final buyPrice = data?.getBuyPrice(karat) ?? 0.0;
