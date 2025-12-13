@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class GoldTableWidget extends StatelessWidget {
   final GoldPricesCubit goldPricesCubit;
@@ -31,7 +32,7 @@ class GoldTableWidget extends StatelessWidget {
           } else if (state is GoldPricesError) {
             return _buildGoldTableError(state.message);
           } else if (state is GoldPricesSuccess) {
-            return _buildGoldTableContent(state.data);
+            return _buildGoldTableContent(context, state.data);
           }
           return _buildGoldTableShimmer();
         },
@@ -39,7 +40,7 @@ class GoldTableWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildGoldTableContent(GoldPricesData data) {
+  Widget _buildGoldTableContent(BuildContext context, GoldPricesData data) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
@@ -50,7 +51,7 @@ class GoldTableWidget extends StatelessWidget {
             children: [
               Expanded(
                 flex: 4,
-                child: _buildKarat24Card(data: data),
+                child: _buildKarat24Card(context, data: data),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -64,15 +65,15 @@ class GoldTableWidget extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _buildKaratCard("14", data: data),
+                child: _buildKaratCard(context, "14", data: data),
               ),
               SizedBox(width: 6.w),
               Expanded(
-                child: _buildKaratCard("18", data: data),
+                child: _buildKaratCard(context, "18", data: data),
               ),
               SizedBox(width: 6.w),
               Expanded(
-                child: _buildKaratCard("21", data: data),
+                child: _buildKaratCard(context, "21", data: data),
               ),
             ],
           ),
@@ -335,7 +336,7 @@ class GoldTableWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildKarat24Card({GoldPricesData? data}) {
+  Widget _buildKarat24Card(BuildContext context, {GoldPricesData? data}) {
     final sellPrice = data?.getSellPrice('24') ?? 0.0;
     final buyPrice = data?.getBuyPrice('24') ?? 0.0;
     final differenceValue =
@@ -344,8 +345,16 @@ class GoldTableWidget extends StatelessWidget {
     final differenceColor =
         isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
 
+    final isMobile = ResponsiveBreakpoints.of(context).isMobile;
+    final isTablet = ResponsiveBreakpoints.of(context).isTablet;
+
     return Container(
-      height: 61.h,
+      height: (isMobile
+              ? 55.0
+              : isTablet
+                  ? 70.0
+                  : 61.0)
+          .h,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -358,10 +367,15 @@ class GoldTableWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(13.75.r),
         border: Border.all(
           color: AppColors.goldYellow,
-          width: 0.917.w,
+          width: (isMobile ? 0.8 : 0.917).w,
         ),
       ),
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all((isMobile
+              ? 10.0
+              : isTablet
+                  ? 14.0
+                  : 12.0)
+          .w),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -373,16 +387,16 @@ class GoldTableWidget extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-              Flexible(
-                child: Text(
-                  "عيار 24",
-                  style: AppTextStyles.dynamiccairoGoogleFont(
-                    fontSize: 12.sp,
-                    color: AppColors.goldYellow,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+                    Flexible(
+                      child: Text(
+                        "عيار 24",
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 12.sp,
+                          color: AppColors.goldYellow,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                     SizedBox(width: 8.w),
                     InkWell(
                       onTap: () {
@@ -495,7 +509,8 @@ class GoldTableWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildKaratCard(String karat, {GoldPricesData? data}) {
+  Widget _buildKaratCard(BuildContext context, String karat,
+      {GoldPricesData? data}) {
     final sellPrice = data?.getSellPrice(karat) ?? 0.0;
     final buyPrice = data?.getBuyPrice(karat) ?? 0.0;
     final differenceValue =
@@ -504,8 +519,16 @@ class GoldTableWidget extends StatelessWidget {
     final differenceColor =
         isUp ? const Color(0xFF7F8846) : const Color(0xFFF75A65);
 
+    final isMobile = ResponsiveBreakpoints.of(context).isMobile;
+    final isTablet = ResponsiveBreakpoints.of(context).isTablet;
+
     return Container(
-      height: 75.h,
+      height: (isMobile
+              ? 70.0
+              : isTablet
+                  ? 85.0
+                  : 75.0)
+          .h,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -518,10 +541,15 @@ class GoldTableWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(15.r),
         border: Border.all(
           color: AppColors.goldYellow,
-          width: 1.w,
+          width: (isMobile ? 0.8 : 1.0).w,
         ),
       ),
-      padding: EdgeInsets.all(10.w),
+      padding: EdgeInsets.all((isMobile
+              ? 8.0
+              : isTablet
+                  ? 12.0
+                  : 10.0)
+          .w),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
@@ -562,7 +590,7 @@ class GoldTableWidget extends StatelessWidget {
           SizedBox(height: 1.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "بيع",
@@ -589,7 +617,7 @@ class GoldTableWidget extends StatelessWidget {
           SizedBox(height: 3.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "شراء",
@@ -711,7 +739,7 @@ class GoldTableWidget extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
                 child: Text(
@@ -740,7 +768,7 @@ class GoldTableWidget extends StatelessWidget {
           SizedBox(height: 6.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min,
+            // mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
                 child: Text(

@@ -87,7 +87,7 @@ class NavigationTabsWidget extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.dynamiccairoGoogleFont(
-                fontSize: title.length > 20 ? 10.sp : 12.sp,
+                fontSize: title.length > 20 ? 9.sp : 10.sp,
                 color: AppColors.whiteColor,
                 fontWeight: FontWeight.bold,
               ),
