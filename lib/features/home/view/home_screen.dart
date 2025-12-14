@@ -309,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // Second Tab: Bars and Coins
         Column(
           children: [
-            // Label for Gold Bars
+            // Label for Gold Bars with Buy/Sell Radio Buttons
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Row(
@@ -326,6 +326,95 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontSize: 16.sp,
                       color: AppColors.goldYellow,
                       fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Spacer(),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        _screenController.homeController
+                            .setBarsCoinsBuySell(false);
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                        print('🔄 تغيير نوع العملية: بيع');
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Radio<bool>(
+                            value: false,
+                            groupValue: _screenController
+                                .homeController.isBarsCoinsBuySelected,
+                            onChanged: (value) {
+                              if (value != null) {
+                                _screenController.homeController
+                                    .setBarsCoinsBuySell(value);
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                                print('🔄 تغيير نوع العملية: بيع');
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                              }
+                            },
+                            activeColor: AppColors.goldYellow,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            "بيع",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        _screenController.homeController
+                            .setBarsCoinsBuySell(true);
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                        print('🔄 تغيير نوع العملية: شراء');
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Radio<bool>(
+                            value: true,
+                            groupValue: _screenController
+                                .homeController.isBarsCoinsBuySelected,
+                            onChanged: (value) {
+                              if (value != null) {
+                                _screenController.homeController
+                                    .setBarsCoinsBuySell(value);
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                                print('🔄 تغيير نوع العملية: شراء');
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                              }
+                            },
+                            activeColor: AppColors.goldYellow,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            "شراء",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

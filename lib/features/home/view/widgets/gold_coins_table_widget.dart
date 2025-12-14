@@ -189,8 +189,11 @@ class GoldCoinsTableWidget extends StatelessWidget {
                               final isLast =
                                   index == homeController.goldCoins.length - 1;
 
-                              final price21KString =
-                                  goldPricesData?.getSellPriceString('21');
+                              final isBuy =
+                                  homeController.isBarsCoinsBuySelected;
+                              final price21KString = isBuy
+                                  ? goldPricesData?.getBuyPriceString('21')
+                                  : goldPricesData?.getSellPriceString('21');
                               final weightInGrams =
                                   ManufacturingCosts.parseCoinWeight(
                                       coin.weight);
@@ -198,6 +201,20 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                   ? double.tryParse(price21KString) ?? 0.0
                                   : 0.0;
                               final basePrice = price21K * weightInGrams;
+
+                              // Print operation details
+                              print(
+                                  '═══════════════════════════════════════════════════════');
+                              print('🪙 حساب سعر العملة: ${coin.weight}');
+                              print(
+                                  '   نوع العملية: ${isBuy ? "شراء" : "بيع"}');
+                              print(
+                                  '   السعر المستخدم: ${isBuy ? "سعر الشراء" : "سعر البيع"}');
+                              print('   سعر 21K: $price21K');
+                              print('   الوزن بالجرام: $weightInGrams');
+                              print('   السعر الأساسي: $basePrice');
+                              print(
+                                  '═══════════════════════════════════════════════════════');
 
                               final btcManufacturingPerGram =
                                   ManufacturingCosts.getCoinManufacturingCost(
@@ -225,6 +242,17 @@ class GoldCoinsTableWidget extends StatelessWidget {
                                   (basePrice + samManufacturing).toInt();
                               final goldEraValue =
                                   (basePrice + goldEraManufacturing).toInt();
+
+                              // Print final calculated values
+                              print('   تكلفة التصنيع BTC: $btcManufacturing');
+                              print('   تكلفة التصنيع SAM: $samManufacturing');
+                              print(
+                                  '   تكلفة التصنيع Gold Era: $goldEraManufacturing');
+                              print('   القيمة النهائية BTC: $btcValue');
+                              print('   القيمة النهائية SAM: $samValue');
+                              print(
+                                  '   القيمة النهائية Gold Era: $goldEraValue');
+                              print('');
 
                               return IntrinsicHeight(
                                 child: Stack(

@@ -33,6 +33,16 @@ class HomeController extends ChangeNotifier {
     }
   }
 
+  // Buy/Sell selection for Bars and Coins tab
+  bool _isBarsCoinsBuySelected = false; // Default: Sell (false)
+  bool get isBarsCoinsBuySelected => _isBarsCoinsBuySelected;
+  void setBarsCoinsBuySell(bool isBuy) {
+    if (_isBarsCoinsBuySelected != isBuy) {
+      _isBarsCoinsBuySelected = isBuy;
+      notifyListeners();
+    }
+  }
+
   // Location data
   LocationData _locationData = LocationData.defaultLocation();
   LocationData get locationData => _locationData;

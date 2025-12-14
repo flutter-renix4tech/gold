@@ -123,7 +123,8 @@ class GoldBarsTableWidget extends StatelessWidget {
                                   ),
                                 ),
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Expanded(
@@ -188,14 +189,31 @@ class GoldBarsTableWidget extends StatelessWidget {
                               final isLast =
                                   index == homeController.goldBars.length - 1;
 
-                              final price24KString =
-                                  goldPricesData?.getSellPriceString('24');
+                              final isBuy =
+                                  homeController.isBarsCoinsBuySelected;
+                              final price24KString = isBuy
+                                  ? goldPricesData?.getBuyPriceString('24')
+                                  : goldPricesData?.getSellPriceString('24');
                               final weightInGrams =
                                   ManufacturingCosts.parseWeight(bar.weight);
                               final price24K = price24KString != null
                                   ? double.tryParse(price24KString) ?? 0.0
                                   : 0.0;
                               final basePrice = price24K * weightInGrams;
+
+                              // Print operation details
+                              print(
+                                  '═══════════════════════════════════════════════════════');
+                              print('📊 حساب سعر السبيكة: ${bar.weight}');
+                              print(
+                                  '   نوع العملية: ${isBuy ? "شراء" : "بيع"}');
+                              print(
+                                  '   السعر المستخدم: ${isBuy ? "سعر الشراء" : "سعر البيع"}');
+                              print('   سعر 24K: $price24K');
+                              print('   الوزن بالجرام: $weightInGrams');
+                              print('   السعر الأساسي: $basePrice');
+                              print(
+                                  '═══════════════════════════════════════════════════════');
 
                               final btcManufacturingPerGram =
                                   ManufacturingCosts.getBarManufacturingCost(
@@ -223,6 +241,17 @@ class GoldBarsTableWidget extends StatelessWidget {
                                   (basePrice + samManufacturing).toInt();
                               final goldEraValue =
                                   (basePrice + goldEraManufacturing).toInt();
+
+                              // Print final calculated values
+                              print('   تكلفة التصنيع BTC: $btcManufacturing');
+                              print('   تكلفة التصنيع SAM: $samManufacturing');
+                              print(
+                                  '   تكلفة التصنيع Gold Era: $goldEraManufacturing');
+                              print('   القيمة النهائية BTC: $btcValue');
+                              print('   القيمة النهائية SAM: $samValue');
+                              print(
+                                  '   القيمة النهائية Gold Era: $goldEraValue');
+                              print('');
 
                               return IntrinsicHeight(
                                 child: Stack(
@@ -325,4 +354,3 @@ class GoldBarsTableWidget extends StatelessWidget {
     );
   }
 }
-

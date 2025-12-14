@@ -110,17 +110,10 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                 Image.asset(
                                   "assets/images/logowithout.png",
                                   // AppImages.splashImage,
-                                  width: 50.w,
+                                  width: 90.w,
                                   height: 30.h,
                                 ),
-                                Text(
-                                  "ارض الذهب",
-                                  style: AppTextStyles.dynamiccairoGoogleFont(
-                                    fontSize: 14.sp,
-                                    color: AppColors.whiteColor,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                             
                               ],
                             ),
                             Padding(
