@@ -45,60 +45,58 @@ class CommissionSectionWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      homeController.isBuySelected
-                          ? "المصنعية"
-                          : "عموله المحل",
+                      homeController.isBuySelected ? "المصنعية" : "عموله المحل",
                       style: AppTextStyles.dynamiccairoGoogleFont(
                         fontSize: 10.sp,
                         color: AppColors.whiteColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                SizedBox(height: 8.h),
-                Container(
-                  height: 21.h,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5.sp),
-                    border: Border.all(
-                      color: const Color(0xFF332B1B),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: TextField(
-                    controller: commissionController,
-                    textAlign: TextAlign.center,
-                    keyboardType: TextInputType.number,
-                    style: AppTextStyles.dynamiccairoGoogleFont(
-                      fontSize: 10.sp,
-                      color: AppColors.whiteColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    cursorHeight: 12.sp,
-                    cursorColor: AppColors.goldYellow,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      filled: false,
-                      fillColor: Colors.transparent,
-                      contentPadding: EdgeInsets.zero,
-                      isDense: true,
-                      suffix: homeController.isBuySelected
-                          ? null
-                          : Padding(
-                              padding: EdgeInsets.only(left: 4.w),
-                              child: Text(
-                                '%',
-                                style: AppTextStyles.dynamiccairoGoogleFont(
-                                  fontSize: 10.sp,
-                                  color: AppColors.whiteColor,
-                                  fontWeight: FontWeight.w500,
+                    SizedBox(height: 8.h),
+                    Container(
+                      height: 21.h,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5.sp),
+                        border: Border.all(
+                          color: const Color(0xFF332B1B),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: commissionController,
+                        textAlign: TextAlign.center,
+                        keyboardType: TextInputType.number,
+                        style: AppTextStyles.dynamiccairoGoogleFont(
+                          fontSize: 10.sp,
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        cursorHeight: 12.sp,
+                        cursorColor: AppColors.goldYellow,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
+                          fillColor: Colors.transparent,
+                          contentPadding: EdgeInsets.zero,
+                          isDense: true,
+                          suffix: homeController.isBuySelected
+                              ? null
+                              : Padding(
+                                  padding: EdgeInsets.only(left: 4.w),
+                                  child: Text(
+                                    '%',
+                                    style: AppTextStyles.dynamiccairoGoogleFont(
+                                      fontSize: 10.sp,
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                    ),
-                  ),
+                        ),
+                      ),
                     ),
                   ],
                 );
@@ -110,4 +108,3 @@ class CommissionSectionWidget extends StatelessWidget {
     );
   }
 }
-

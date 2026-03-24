@@ -141,7 +141,7 @@ class FooterWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8.r),
                     child: CachedNetworkImage(
                       imageUrl: banner.image,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                       width: 280.w,
                       height: 80.h,
                       placeholder: (context, url) => Shimmer(

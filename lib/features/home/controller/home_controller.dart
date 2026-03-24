@@ -34,7 +34,7 @@ class HomeController extends ChangeNotifier {
   }
 
   // Buy/Sell selection for Bars and Coins tab
-  bool _isBarsCoinsBuySelected = false; // Default: Sell (false)
+  bool _isBarsCoinsBuySelected = true; // Default: Buy (true)
   bool get isBarsCoinsBuySelected => _isBarsCoinsBuySelected;
   void setBarsCoinsBuySell(bool isBuy) {
     if (_isBarsCoinsBuySelected != isBuy) {

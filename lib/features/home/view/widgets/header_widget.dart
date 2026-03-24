@@ -99,49 +99,44 @@ class _HeaderWidgetState extends State<HeaderWidget>
               child: Column(
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/logowithout.png",
-                                  // AppImages.splashImage,
-                                  width: 90.w,
-                                  height: 30.h,
-                                ),
-                             
-                              ],
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(right: 15.w),
-                              child: Text(
-                                widget.lastUpdateTime != null
-                                    ? _formatDateTime(widget.lastUpdateTime!)
-                                    : _formatDateTime(DateTime.now()),
-                                style: AppTextStyles.dynamiccairoGoogleFont(
-                                  fontSize: 10.sp,
-                                  color: Colors.grey[300],
-                                ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/images/logowithout.png",
+                                // AppImages.splashImage,
+                                width: 80.w,
+                                height: 40.h,
+                              ),
+                            ],
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(right: 15.w),
+                            child: Text(
+                              widget.lastUpdateTime != null
+                                  ? _formatDateTime(widget.lastUpdateTime!)
+                                  : _formatDateTime(DateTime.now()),
+                              style: AppTextStyles.dynamiccairoGoogleFont(
+                                fontSize: 10.sp,
+                                color: Colors.grey[300],
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       SizedBox(width: 4.w),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Builder(
-                            builder: (context) {
-                              return InkWell(
-                                key: widget.governorateDropdownKey,
-                                onTap: widget.onGovernorateTap,
-                                child: SizedBox(
-                                  width: 65.w,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Builder(
+                              builder: (context) {
+                                return InkWell(
+                                  key: widget.governorateDropdownKey,
+                                  onTap: widget.onGovernorateTap,
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 6.w,
@@ -150,16 +145,12 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            widget.selectedGovernorate,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 7.sp,
-                                              color: AppColors.whiteColor,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
+                                        Text(
+                                          widget.selectedGovernorate,
+                                          style: AppTextStyles
+                                              .dynamiccairoGoogleFont(
+                                            fontSize: 9.sp,
+                                            color: AppColors.whiteColor,
                                           ),
                                         ),
                                         SizedBox(width: 2.w),
@@ -173,93 +164,93 @@ class _HeaderWidgetState extends State<HeaderWidget>
                                       ],
                                     ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                          SizedBox(width: 3.w),
-                          Builder(
-                            builder: (context) {
-                              return InkWell(
-                                key: widget.branchDropdownKey,
-                                onTap: widget.onBranchTap,
-                                child: SizedBox(
-                                  width: 70.w,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 6.w,
-                                      vertical: 6.h,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            widget.selectedBranch,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 7.sp,
-                                              color: AppColors.whiteColor,
+                                );
+                              },
+                            ),
+                            SizedBox(width: 3.w),
+                            Builder(
+                              builder: (context) {
+                                return InkWell(
+                                  key: widget.branchDropdownKey,
+                                  onTap: widget.onBranchTap,
+                                  child: SizedBox(
+                                    width: 70.w,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w,
+                                        vertical: 6.h,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              widget.selectedBranch,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 9.sp,
+                                                color: AppColors.whiteColor,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
                                             ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
                                           ),
-                                        ),
-                                        SizedBox(width: 2.w),
-                                        Icon(
-                                          widget.isBranchDropdownOpen
-                                              ? Icons.keyboard_arrow_up
-                                              : Icons.keyboard_arrow_down,
-                                          color: AppColors.whiteColor,
-                                          size: 16.sp,
-                                        ),
-                                      ],
+                                          SizedBox(width: 2.w),
+                                          Icon(
+                                            widget.isBranchDropdownOpen
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: AppColors.whiteColor,
+                                            size: 16.sp,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                          Builder(
-                            builder: (context) {
-                              return InkWell(
-                                key: widget.mainBranchDropdownKey,
-                                onTap: widget.onMainBranchTap,
-                                child: SizedBox(
-                                  width: 90.w,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 6.w,
-                                      vertical: 6.h,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.asset(
-                                          "assets/images/iconoirshop.png",
-                                          width: 14.w,
-                                          height: 14.h,
-                                        ),
-                                        SizedBox(width: 4.w),
-                                        Expanded(
-                                          child: Text(
-                                            widget.selectedMainBranch,
-                                            style: AppTextStyles
-                                                .dynamiccairoGoogleFont(
-                                              fontSize: 7.sp,
-                                              color: AppColors.whiteColor,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
+                                );
+                              },
+                            ),
+                            Builder(
+                              builder: (context) {
+                                return InkWell(
+                                  key: widget.mainBranchDropdownKey,
+                                  onTap: widget.onMainBranchTap,
+                                  child: SizedBox(
+                                    width: 90.w,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 6.w,
+                                        vertical: 6.h,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/iconoirshop.png",
+                                            width: 14.w,
+                                            height: 14.h,
                                           ),
-                                        ),
-                                      ],
+                                          SizedBox(width: 4.w),
+                                          Expanded(
+                                            child: Text(
+                                              widget.selectedMainBranch,
+                                              style: AppTextStyles
+                                                  .dynamiccairoGoogleFont(
+                                                fontSize: 9.sp,
+                                                color: AppColors.whiteColor,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

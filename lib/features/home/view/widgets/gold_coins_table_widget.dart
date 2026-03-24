@@ -236,18 +236,28 @@ class GoldCoinsTableWidget extends StatelessWidget {
                               final goldEraManufacturing =
                                   goldEraManufacturingPerGram * weightInGrams;
 
-                              final btcValue =
-                                  (basePrice + btcManufacturing).toInt();
-                              final samValue =
-                                  (basePrice + samManufacturing).toInt();
-                              final goldEraValue =
-                                  (basePrice + goldEraManufacturing).toInt();
+                              // In case of Sell (بيع), don't add manufacturing costs
+                              final btcValue = isBuy
+                                  ? (basePrice + btcManufacturing).toInt()
+                                  : basePrice.toInt();
+                              final samValue = isBuy
+                                  ? (basePrice + samManufacturing).toInt()
+                                  : basePrice.toInt();
+                              final goldEraValue = isBuy
+                                  ? (basePrice + goldEraManufacturing).toInt()
+                                  : basePrice.toInt();
 
                               // Print final calculated values
-                              print('   تكلفة التصنيع BTC: $btcManufacturing');
-                              print('   تكلفة التصنيع SAM: $samManufacturing');
-                              print(
-                                  '   تكلفة التصنيع Gold Era: $goldEraManufacturing');
+                              if (isBuy) {
+                                print(
+                                    '   تكلفة التصنيع BTC: $btcManufacturing');
+                                print(
+                                    '   تكلفة التصنيع SAM: $samManufacturing');
+                                print(
+                                    '   تكلفة التصنيع Gold Era: $goldEraManufacturing');
+                              } else {
+                                print('   ⚠️ حالة البيع: بدون إضافة المصنعية');
+                              }
                               print('   القيمة النهائية BTC: $btcValue');
                               print('   القيمة النهائية SAM: $samValue');
                               print(

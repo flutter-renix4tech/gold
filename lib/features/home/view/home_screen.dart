@@ -17,6 +17,7 @@ import 'package:aspire_tech/features/home/view/widgets/navigation_tabs_widget.da
 import 'package:aspire_tech/features/home/view/widgets/news_widget.dart';
 import 'package:aspire_tech/features/home/view/widgets/quantity_inputs_widget.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/banners_cubit.dart';
+import 'package:aspire_tech/features/home/view_model/cubit/blogs_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/gold_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/latest_prices_cubit.dart';
 import 'package:aspire_tech/features/home/view_model/cubit/provinces_cubit.dart';
@@ -111,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
         BlocProvider.value(value: _screenController.latestPricesCubit),
         BlocProvider.value(value: _screenController.provincesCubit),
         BlocProvider.value(value: _screenController.bannersCubit),
+        BlocProvider(create: (_) => BlogsCubit()),
       ],
       child: Scaffold(
         backgroundColor: AppColors.darkBackground,
@@ -245,12 +247,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ..._buildGoldBarsContent(tabIndex),
               if (tabIndex != 2)
                 RepaintBoundary(
-                  child: FooterWidget(
-                    scrollController:
-                        _screenController.scrollService.scrollController,
-                    scrollService: _screenController.scrollService,
-                  ),
-                ),
+                    child: Column(
+                  children: [
+                    SizedBox(height: 10.h),
+                    FooterWidget(
+                      scrollController:
+                          _screenController.scrollService.scrollController,
+                      scrollService: _screenController.scrollService,
+                    ),
+                  ],
+                )),
               RepaintBoundary(
                 child: Container(
                   padding:
@@ -277,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 context),
                         child: Row(children: [
                           Text(
-                            "01145209670",
+                            "01066622401",
                             style: AppTextStyles.dynamiccairoGoogleFont(
                               fontSize: 12.sp,
                               color: AppColors.goldYellow,
@@ -333,50 +339,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: InkWell(
                       onTap: () {
                         _screenController.homeController
-                            .setBarsCoinsBuySell(false);
-                        print(
-                            '═══════════════════════════════════════════════════════');
-                        print('🔄 تغيير نوع العملية: بيع');
-                        print(
-                            '═══════════════════════════════════════════════════════');
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Radio<bool>(
-                            value: false,
-                            groupValue: _screenController
-                                .homeController.isBarsCoinsBuySelected,
-                            onChanged: (value) {
-                              if (value != null) {
-                                _screenController.homeController
-                                    .setBarsCoinsBuySell(value);
-                                print(
-                                    '═══════════════════════════════════════════════════════');
-                                print('🔄 تغيير نوع العملية: بيع');
-                                print(
-                                    '═══════════════════════════════════════════════════════');
-                              }
-                            },
-                            activeColor: AppColors.goldYellow,
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            "بيع",
-                            style: AppTextStyles.dynamiccairoGoogleFont(
-                              fontSize: 12.sp,
-                              color: AppColors.whiteColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        _screenController.homeController
                             .setBarsCoinsBuySell(true);
                         print(
                             '═══════════════════════════════════════════════════════');
@@ -407,6 +369,50 @@ class _HomeScreenState extends State<HomeScreen> {
                           SizedBox(width: 4.w),
                           Text(
                             "شراء",
+                            style: AppTextStyles.dynamiccairoGoogleFont(
+                              fontSize: 12.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        _screenController.homeController
+                            .setBarsCoinsBuySell(false);
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                        print('🔄 تغيير نوع العملية: بيع');
+                        print(
+                            '═══════════════════════════════════════════════════════');
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Radio<bool>(
+                            value: false,
+                            groupValue: _screenController
+                                .homeController.isBarsCoinsBuySelected,
+                            onChanged: (value) {
+                              if (value != null) {
+                                _screenController.homeController
+                                    .setBarsCoinsBuySell(value);
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                                print('🔄 تغيير نوع العملية: بيع');
+                                print(
+                                    '═══════════════════════════════════════════════════════');
+                              }
+                            },
+                            activeColor: AppColors.goldYellow,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            "بيع",
                             style: AppTextStyles.dynamiccairoGoogleFont(
                               fontSize: 12.sp,
                               color: AppColors.whiteColor,
